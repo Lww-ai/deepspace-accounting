@@ -426,6 +426,26 @@
       white-space: nowrap;
       flex-shrink: 0;
     }
+    .item-price-edit-input {
+      width: 50px;
+      padding: 1px 4px;
+      font-size: 0.72rem;
+      border: 1px solid var(--primary-color);
+      border-radius: 4px;
+      outline: none;
+      background: #fff;
+      color: var(--primary-dark);
+      font-weight: 700;
+    }
+    .btn-edit-pencil {
+      background: transparent;
+      border: none;
+      cursor: pointer;
+      font-size: 0.9rem;
+      padding: 2px;
+      margin-left: 4px;
+      line-height: 1;
+    }
     .item-inputs { display: flex; gap: 4px; align-items: center; }
     .input-field {
       width: 100%;
@@ -535,7 +555,6 @@
       white-space: nowrap;
     }
 
-    /* 馬賽克像素風格寵物系統面板與 CSS (適應螢幕：一欄 2~3 隻) */
     .pixel-pet-art {
       width: 48px;
       height: 48px;
@@ -569,13 +588,11 @@
       text-align: center;
       position: relative;
     }
-    /* 墓碑/淘汰狀態的卡片樣式 */
     .pet-card-item.is-dead {
       opacity: 0.6;
       filter: grayscale(80%);
       background: #e8e8e8;
     }
-    /* 寵物卡片右上角的墓碑 toggle 按鈕 */
     .btn-tombstone {
       position: absolute;
       top: 4px;
@@ -794,7 +811,6 @@
     .update-notice-list ul { padding-left: 16px; }
     .update-notice-list li { margin-bottom: 6px; }
 
-    /* 地產養成卡片樣式 */
     .building-grid { display: flex; flex-direction: column; gap: 10px; margin-top: 10px; text-align: left; }
     .building-item {
       background: var(--bg-color);
@@ -829,7 +845,6 @@
       white-space: nowrap;
     }
 
-    /* 搖籤筒 Modal 樣式 */
     .stick-box {
       font-size: 3.5rem;
       margin: 15px 0;
@@ -901,6 +916,90 @@
       gap: 4px;
       flex-shrink: 0;
     }
+
+    .report-modal-card {
+      background: var(--card-bg);
+      border-radius: 18px;
+      padding: 20px;
+      width: 95%;
+      max-width: 500px;
+      text-align: center;
+      border: 1px solid var(--border-color);
+      position: relative;
+      box-shadow: 0 10px 30px rgba(0,0,0,0.15);
+      max-height: 90vh;
+      overflow-y: auto;
+    }
+    .report-preview-container {
+      background: linear-gradient(135deg, var(--bg-color) 0%, var(--primary-light) 100%);
+      border: 2px solid var(--primary-color);
+      border-radius: 16px;
+      padding: 20px;
+      margin: 15px 0;
+      text-align: left;
+      box-shadow: 0 4px 15px rgba(0,0,0,0.05);
+    }
+    .report-card-header {
+      border-bottom: 2px dashed var(--border-color);
+      padding-bottom: 12px;
+      margin-bottom: 12px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+    .report-card-title {
+      font-size: 1.1rem;
+      font-weight: 800;
+      color: var(--primary-dark);
+    }
+    .report-card-subtitle {
+      font-size: 0.75rem;
+      color: var(--text-sub);
+    }
+    .report-card-body {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+    .report-card-stat {
+      background: var(--card-bg);
+      border-radius: 10px;
+      padding: 10px;
+      border: 1px solid var(--border-color);
+    }
+    .report-stat-label {
+      font-size: 0.75rem;
+      color: var(--text-sub);
+      margin-bottom: 2px;
+    }
+    .report-stat-value {
+      font-size: 1.3rem;
+      font-weight: 800;
+      color: var(--primary-color);
+    }
+    .report-cat-list {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      margin-top: 6px;
+    }
+    .report-cat-item {
+      display: flex;
+      justify-content: space-between;
+      font-size: 0.8rem;
+      padding: 4px 0;
+      border-bottom: 1px dotted var(--border-color);
+    }
+    .report-quote-box {
+      background: var(--primary-light);
+      border-left: 4px solid var(--primary-color);
+      padding: 8px 12px;
+      border-radius: 4px;
+      margin-top: 10px;
+      font-size: 0.8rem;
+      color: var(--primary-dark);
+      font-style: italic;
+    }
   </style>
 </head>
 <body>
@@ -961,7 +1060,6 @@
         <div class="total-header">
           <span class="total-title"><span id="card-month-title">本月</span>累積總支出</span>
           <div class="total-header-actions">
-            <!-- 點擊「養成城市寵物」直接切換分頁 -->
             <button type="button" class="btn-city-inline" onclick="navigateToPetPage()">🏙️ 養成城市寵物</button>
             <button type="button" class="btn-clear-all" onclick="confirmClearAll()">一鍵清空</button>
           </div>
@@ -982,111 +1080,18 @@
       <div class="desktop-two-col">
         <div>
           <div class="section-header-row">
-            <div class="section-title">新增消費紀錄</div>
+            <div class="section-title">
+              新增消費紀錄
+              <button type="button" class="btn-edit-pencil" title="一鍵更改項目價格" onclick="toggleBatchPriceEdit()">✏️</button>
+            </div>
             <div class="date-picker-wrap">
               <label for="record-date-picker">📅 日期:</label>
               <input type="date" id="record-date-picker" class="date-picker-input">
             </div>
           </div>
 
-          <div class="items-grid">
-            <div class="item-card">
-              <div class="item-header"><span class="item-name">月卡</span><span class="item-price-tag">$150</span></div>
-              <div class="item-inputs">
-                <input type="number" id="input-monthly" class="input-field" placeholder="數量" min="1" value="1">
-                <button type="button" class="btn-add" onclick="addItem('月卡', 150, 'input-monthly')">加入</button>
-              </div>
-            </div>
-            <div class="item-card">
-              <div class="item-header"><span class="item-name">週卡</span><span class="item-price-tag">自訂</span></div>
-              <div class="item-inputs">
-                <input type="number" id="input-weekly" class="input-field" placeholder="金額" min="1">
-                <button type="button" class="btn-add" onclick="addCustomItem('週卡', 'input-weekly')">加入</button>
-              </div>
-            </div>
-            <div class="item-card">
-              <div class="item-header"><span class="item-name">320元密約</span><span class="item-price-tag">$320</span></div>
-              <div class="item-inputs">
-                <input type="number" id="input-pledge320" class="input-field" placeholder="數量" min="1" value="1">
-                <button type="button" class="btn-add" onclick="addItem('320元密約', 320, 'input-pledge320')">加入</button>
-              </div>
-            </div>
-            <div class="item-card">
-              <div class="item-header"><span class="item-name">490元密約</span><span class="item-price-tag">$490</span></div>
-              <div class="item-inputs">
-                <input type="number" id="input-pledge490" class="input-field" placeholder="數量" min="1" value="1">
-                <button type="button" class="btn-add" onclick="addItem('490元密約', 490, 'input-pledge490')">加入</button>
-              </div>
-            </div>
-            <div class="item-card">
-              <div class="item-header"><span class="item-name">15元禮包</span><span class="item-price-tag">$15</span></div>
-              <div class="item-inputs">
-                <input type="number" id="input-pack15" class="input-field" placeholder="數量" min="1" value="1">
-                <button type="button" class="btn-add" onclick="addItem('15元禮包', 15, 'input-pack15')">加入</button>
-              </div>
-            </div>
-            <div class="item-card">
-              <div class="item-header"><span class="item-name">30元禮包</span><span class="item-price-tag">$30</span></div>
-              <div class="item-inputs">
-                <input type="number" id="input-pack30" class="input-field" placeholder="數量" min="1" value="1">
-                <button type="button" class="btn-add" onclick="addItem('30元禮包', 30, 'input-pack30')">加入</button>
-              </div>
-            </div>
-            <div class="item-card">
-              <div class="item-header"><span class="item-name">150元禮包</span><span class="item-price-tag">$150</span></div>
-              <div class="item-inputs">
-                <input type="number" id="input-pack150" class="input-field" placeholder="數量" min="1" value="1">
-                <button type="button" class="btn-add" onclick="addItem('150元禮包', 150, 'input-pack150')">加入</button>
-              </div>
-            </div>
-            <div class="item-card">
-              <div class="item-header"><span class="item-name">290元禮包</span><span class="item-price-tag">$290</span></div>
-              <div class="item-inputs">
-                <input type="number" id="input-pack290" class="input-field" placeholder="數量" min="1" value="1">
-                <button type="button" class="btn-add" onclick="addItem('290元禮包', 290, 'input-pack290')">加入</button>
-              </div>
-            </div>
-            <div class="item-card">
-              <div class="item-header"><span class="item-name">禮包</span><span class="item-price-tag">自訂</span></div>
-              <div class="item-inputs">
-                <input type="number" id="input-general-pack" class="input-field" placeholder="金額" min="1">
-                <button type="button" class="btn-add" onclick="addCustomItem('禮包', 'input-general-pack')">加入</button>
-              </div>
-            </div>
-            <div class="item-card">
-              <div class="item-header"><span class="item-name">150元活動密約</span><span class="item-price-tag">$150</span></div>
-              <div class="item-inputs">
-                <input type="number" id="input-event150" class="input-field" placeholder="數量" min="1" value="1">
-                <button type="button" class="btn-add" onclick="addItem('150元活動密約', 150, 'input-event150')">加入</button>
-              </div>
-            </div>
-            <div class="item-card">
-              <div class="item-header"><span class="item-name">衣服</span><span class="item-price-tag">自訂</span></div>
-              <div class="item-inputs">
-                <input type="number" id="input-clothes" class="input-field" placeholder="金額" min="1">
-                <button type="button" class="btn-add" onclick="addCustomItem('衣服', 'input-clothes')">加入</button>
-              </div>
-            </div>
-            <div class="item-card">
-              <div class="item-header"><span class="item-name">鑽石</span><span class="item-price-tag">自訂</span></div>
-              <div class="item-inputs">
-                <input type="number" id="input-diamond" class="input-field" placeholder="金額" min="1">
-                <button type="button" class="btn-add" onclick="addCustomItem('鑽石', 'input-diamond')">加入</button>
-              </div>
-            </div>
-            <div class="item-card full-width">
-              <div class="item-header">
-                <span class="item-name">其他</span>
-                <span class="item-price-tag">自訂金額與備註</span>
-              </div>
-              <div class="item-inputs" style="flex-direction: column; gap: 6px;">
-                <div style="display: flex; gap: 6px; width: 100%; align-items: flex-start;">
-                  <input type="number" id="input-other-price" class="input-field" placeholder="金額" min="1" style="width: 90px;">
-                  <textarea id="input-other-note" class="input-field" placeholder="備註內容..." style="flex: 1;"></textarea>
-                  <button type="button" class="btn-add" onclick="addOtherItem()" style="height: 54px;">加入</button>
-                </div>
-              </div>
-            </div>
+          <div class="items-grid" id="items-grid-container">
+            <!-- 各項目卡片由內建預設與自訂價格資料動態渲染 -->
           </div>
         </div>
 
@@ -1172,28 +1177,56 @@
       
       <div class="report-page-card">
         <div class="section-title" style="font-size: 1.1rem; margin-bottom: 6px;">🏙️ 養成城市寵物系統</div>
-        <p style="font-size: 0.8rem; color: var(--text-sub); margin-bottom: 12px;">每紀錄 500 元消費即可獲得 1 個寵物幣！每 2 幣可餵食一次🪙</p>
+        <p style="font-size: 0.8rem; color: var(--text-sub); margin-bottom: 12px;">每紀錄 150 元消費即可獲得 1 個寵物幣！每 2 幣可餵食一次，撫摸需 1 幣🪙</p>
 
-        <!-- 寵物幣資產卡片 -->
         <div style="background: var(--primary-light); border: 1px dashed var(--primary-color); border-radius: 12px; padding: 12px; margin-bottom: 16px; display: flex; justify-content: space-between; align-items: center;">
           <span style="font-weight: 700; color: var(--primary-dark); font-size: 0.9rem;">🪙 目前持有寵物幣：</span>
           <span id="pet-coin-display" style="font-size: 1.2rem; font-weight: 800; color: var(--accent-gold);">0 幣</span>
         </div>
 
-        <!-- 馬賽克像素寵物區域 -->
         <div class="section-title" style="margin-bottom: 8px;">🐾 馬賽克像素寵物</div>
-        <div class="pet-grid" id="pet-grid-page-container">
-          <!-- 動態生成寵物列表 -->
-        </div>
+        <div class="pet-grid" id="pet-grid-page-container"></div>
 
-        <!-- 臨空市建設地產概況 -->
         <div class="section-title" style="margin-top: 18px; margin-bottom: 8px;">🏰 臨空市建設地產概況</div>
-        <div class="building-grid" id="building-grid-page-container">
-          <!-- 動態生成地產列表 -->
-        </div>
+        <div class="building-grid" id="building-grid-page-container"></div>
       </div>
     </div>
 
+  </div>
+
+  <!-- 戰報彈窗 Modal -->
+  <div class="modal-overlay" id="report-modal">
+    <div class="report-modal-card">
+      <button type="button" class="btn-modal-close" onclick="closeReportModal()">✕</button>
+      <div class="modal-title" id="report-modal-header-title">✨ 深空專屬戰報 ✨</div>
+      
+      <div class="report-preview-container" id="report-preview-card">
+        <div class="report-card-header">
+          <div>
+            <div class="report-card-title" id="report-card-range">2026年08月 戰報</div>
+            <div class="report-card-subtitle" id="report-card-user">獵人小姐 的投入紀錄</div>
+          </div>
+          <div style="font-size: 1.5rem;">🌌</div>
+        </div>
+        <div class="report-card-body">
+          <div class="report-card-stat">
+            <div class="report-stat-label">累積投入總金額</div>
+            <div class="report-stat-value" id="report-card-amount">$0</div>
+          </div>
+          
+          <div style="font-size: 0.85rem; font-weight: 700; color: var(--primary-dark); margin-top: 4px;">📊 支出分類明細 (TOP 7)</div>
+          <div class="report-cat-list" id="report-card-cats"></div>
+
+          <div class="report-quote-box" id="report-card-quote">
+            💬 男主陪伴語錄...
+          </div>
+        </div>
+      </div>
+
+      <div class="modal-actions">
+        <button type="button" class="btn-modal btn-modal-confirm" onclick="closeReportModal()">太棒了！</button>
+      </div>
+    </div>
   </div>
 
   <!-- 臨空市建設地產 Modal -->
@@ -1203,9 +1236,7 @@
       <div class="modal-title">🏙️ 臨空市建設地產養成系統</div>
       <p style="font-size:0.78rem; color:var(--text-sub); margin-top:4px;">你的每一筆投入，都在繁榮整座臨空市！</p>
       
-      <div class="building-grid" id="building-grid-container">
-        <!-- 地產動態生成 -->
-      </div>
+      <div class="building-grid" id="building-grid-container"></div>
 
       <div class="modal-actions">
         <button type="button" class="btn-modal btn-modal-confirm" onclick="closeCityModal()">太棒了！</button>
@@ -1247,7 +1278,7 @@
           <li><strong>🎨 戰報圖卡全面精美升級</strong>：全新 1920x1080 滿版排版、漸層視覺、各分類明細條列與高解析度導出！</li>
           <li><strong>💬 戰報圖卡加入男主專屬語錄</strong>：生成的當月與全期間戰報圖片皆附帶你所選男主的甜蜜陪伴語錄！</li>
           <li><strong>🐾 戰報整合寵物與建設元素</strong>：將最高好感度寵物小夥伴及臨空市地產建設進度完美融進戰報中！</li>
-          <li><strong>🐾 寵物餵食與好感度機制更新</strong>：每 100 好感度升 1 級，撫摸+1~3 好感，餵食+5~12 好感！</li>
+          <li><strong>🐾 寵物餵食與好感度機制更新</strong>：每 100 好感度升 1 級，撫摸需 1 寵物幣（+1~3 好感），餵食需 2 寵物幣（+5~12 好感）！每 150 元消費即可獲得 1 個寵物幣！</li>
           <li><strong>💬 男主日常與搖籤語錄擴充</strong>：語錄庫全面擴充，陪伴感再升級！</li>
         </ul>
       </div>
@@ -1347,7 +1378,168 @@
       '30元禮包', '150元禮包', '290元禮包', '禮包', '150元活動密約', '衣服', '鑽石', '其他'
     ];
 
-    // 地產養成資料庫
+    const defaultItemConfigs = [
+      { id: 'monthly', baseCategory: '月卡', defaultPrice: 150, isCustom: false, suffix: '' },
+      { id: 'weekly', baseCategory: '週卡', defaultPrice: null, isCustom: true, suffix: '' },
+      { id: 'pledge320', baseCategory: '320元密約', defaultPrice: 320, isCustom: false, suffix: '密約' },
+      { id: 'pledge490', baseCategory: '490元密約', defaultPrice: 490, isCustom: false, suffix: '密約' },
+      { id: 'pack15', baseCategory: '15元禮包', defaultPrice: 15, isCustom: false, suffix: '禮包' },
+      { id: 'pack30', baseCategory: '30元禮包', defaultPrice: 30, isCustom: false, suffix: '禮包' },
+      { id: 'pack150', baseCategory: '150元禮包', defaultPrice: 150, isCustom: false, suffix: '禮包' },
+      { id: 'pack290', baseCategory: '290元禮包', defaultPrice: 290, isCustom: false, suffix: '禮包' },
+      { id: 'pack320', baseCategory: '320元禮包', defaultPrice: 320, isCustom: false, suffix: '禮包' },
+      { id: 'pack390', baseCategory: '390元禮包', defaultPrice: 390, isCustom: false, suffix: '禮包' },
+      { id: 'general-pack', baseCategory: '禮包', defaultPrice: null, isCustom: true, suffix: '' },
+      { id: 'event150', baseCategory: '150元活動密約', defaultPrice: 150, isCustom: false, suffix: '活動密約' },
+      { id: 'clothes', baseCategory: '衣服', defaultPrice: null, isCustom: true, suffix: '' },
+      { id: 'diamond', baseCategory: '鑽石', defaultPrice: null, isCustom: true, suffix: '' }
+    ];
+
+    let customPrices = JSON.parse(localStorage.getItem('deepspace_custom_prices') || '{}');
+    let isBatchEditing = false;
+
+    function saveCustomPrices() {
+      localStorage.setItem('deepspace_custom_prices', JSON.stringify(customPrices));
+    }
+
+    function getItemPrice(config) {
+      if (customPrices[config.id] !== undefined) {
+        return customPrices[config.id];
+      }
+      return config.defaultPrice;
+    }
+
+    function getItemDisplayName(config) {
+      if (config.isCustom) {
+        return config.baseCategory;
+      }
+      const price = getItemPrice(config);
+      if (price === null) {
+        return config.baseCategory;
+      }
+      if (config.suffix) {
+        return `${price}元${config.suffix}`;
+      }
+      return config.baseCategory;
+    }
+
+    function renderItemCards() {
+      const container = document.getElementById('items-grid-container');
+      if (!container) return;
+
+      let html = '';
+      defaultItemConfigs.forEach(config => {
+        const price = getItemPrice(config);
+        const displayName = getItemDisplayName(config);
+        const priceTagText = (price !== null && !config.isCustom) ? `$${price}` : '自訂';
+
+        html += `
+          <div class="item-card">
+            <div class="item-header">
+              <span class="item-name" id="name-display-${config.id}">${displayName}</span>
+              <span class="item-price-tag" id="tag-${config.id}">
+                ${isBatchEditing && !config.isCustom ? 
+                  `<input type="number" class="item-price-edit-input" id="edit-price-${config.id}" value="${price !== null ? price : ''}" placeholder="自訂" min="1" onchange="updateSingleItemPrice('${config.id}', this.value)">` : 
+                  priceTagText}
+              </span>
+            </div>
+            <div class="item-inputs">
+              ${price !== null && !config.isCustom ? `
+                <input type="number" id="input-${config.id}" class="input-field" placeholder="數量" min="1" value="1">
+                <button type="button" class="btn-add" onclick="addFixedItemByConfig('${config.id}')">加入</button>
+              ` : `
+                <input type="number" id="input-${config.id}" class="input-field" placeholder="金額" min="1">
+                <button type="button" class="btn-add" onclick="addCustomItemByConfig('${config.id}')">加入</button>
+              `}
+            </div>
+          </div>
+        `;
+      });
+
+      html += `
+        <div class="item-card full-width">
+          <div class="item-header">
+            <span class="item-name">其他</span>
+            <span class="item-price-tag">自訂金額與備註</span>
+          </div>
+          <div class="item-inputs" style="flex-direction: column; gap: 6px;">
+            <div style="display: flex; gap: 6px; width: 100%; align-items: flex-start;">
+              <input type="number" id="input-other-price" class="input-field" placeholder="金額" min="1" style="width: 90px;">
+              <textarea id="input-other-note" class="input-field" placeholder="備註內容..." style="flex: 1;"></textarea>
+              <button type="button" class="btn-add" onclick="addOtherItem()" style="height: 54px;">加入</button>
+            </div>
+          </div>
+        </div>
+      `;
+
+      container.innerHTML = html;
+    }
+
+    function toggleBatchPriceEdit() {
+      isBatchEditing = !isBatchEditing;
+      renderItemCards();
+      if (isBatchEditing) {
+        showToast("已開啟全部項目價格一次性更改模式 ✏️");
+      } else {
+        showToast("已儲存項目價格設定 ✨");
+      }
+    }
+
+    function updateSingleItemPrice(configId, newVal) {
+      const config = defaultItemConfigs.find(c => c.id === configId);
+      if (!config) return;
+
+      const numVal = parseInt(newVal);
+      if (!isNaN(numVal) && numVal > 0) {
+        customPrices[configId] = numVal;
+      } else {
+        delete customPrices[configId];
+      }
+      saveCustomPrices();
+    }
+
+    function addFixedItemByConfig(configId) {
+      const config = defaultItemConfigs.find(c => c.id === configId);
+      if (!config) return;
+
+      const price = getItemPrice(config);
+      const categoryName = getItemDisplayName(config);
+      const qtyInput = document.getElementById(`input-${configId}`);
+      const qty = parseInt(qtyInput ? qtyInput.value : '1');
+
+      if (!qty || qty <= 0) {
+        showToast("請輸入有效的數量！");
+        return;
+      }
+
+      const totalAmount = (price || 0) * qty;
+      const note = qty > 1 ? `${qty}份` : '';
+      processAddRecord(categoryName, totalAmount, note);
+      if (qtyInput) qtyInput.value = 1;
+    }
+
+    function addCustomItemByConfig(configId) {
+      const config = defaultItemConfigs.find(c => c.id === configId);
+      if (!config) return;
+
+      const categoryName = getItemDisplayName(config);
+      const priceInput = document.getElementById(`input-${configId}`);
+      const amount = parseInt(priceInput ? priceInput.value : '0');
+
+      if (!amount || amount <= 0) {
+        showToast("請輸入有效的金額！");
+        return;
+      }
+
+      if (!config.isCustom && customPrices[configId] !== amount) {
+        customPrices[configId] = amount;
+        saveCustomPrices();
+      }
+
+      processAddRecord(categoryName, amount, '');
+      if (priceInput) priceInput.value = '';
+    }
+
     const cityBuildings = [
       { id: 'b1', name: '🏢 獵人協會分會', baseCost: 500, scale: 1.5 },
       { id: 'b2', name: '🔬 深空研究中心', baseCost: 1500, scale: 1.8 },
@@ -1355,7 +1547,6 @@
       { id: 'b4', name: '🏰 獵人專屬豪華別墅', baseCost: 6000, scale: 2.5 }
     ];
 
-    // 馬賽克像素寵物資料庫 (新增 isDead 控制墓碑狀態)
     let pixelPets = JSON.parse(localStorage.getItem('deepspace_pets') || JSON.stringify([
       { id: 'p1', name: '軟綿兔子', customName: '', icon: '🐇', exp: 0, level: 1, isAngry: false, isDead: false },
       { id: 'p2', name: '冰霜雪人', customName: '', icon: '☃️', exp: 0, level: 1, isAngry: false, isDead: false },
@@ -1371,7 +1562,6 @@
       localStorage.setItem('deepspace_pets', JSON.stringify(pixelPets));
     }
 
-    // 切換寵物的死活/墓碑狀態
     function togglePetDead(petId) {
       const pet = pixelPets.find(p => p.id === petId);
       if (!pet) return;
@@ -1400,7 +1590,7 @@
 
     function getPetCoinsInfo() {
       const grandTotalSum = records.reduce((sum, item) => sum + item.amount, 0);
-      const totalEarnedCoins = Math.floor(grandTotalSum / 500);
+      const totalEarnedCoins = Math.floor(grandTotalSum / 150);
       const availableCoins = Math.max(0, totalEarnedCoins - petCoinsSpent);
       return { totalEarnedCoins, availableCoins };
     }
@@ -1431,7 +1621,7 @@
       if (type === 'feed') {
         const { availableCoins } = getPetCoinsInfo();
         if (availableCoins < 2) {
-          showToast(`寵物幣不足！餵食一次需要 2 個寵物幣喔（每滿 500 元可獲 1 幣）。🪙`);
+          showToast(`寵物幣不足！餵食一次需要 2 個寵物幣喔（每滿 150 元可獲 1 幣）。🪙`);
           return;
         }
 
@@ -1450,14 +1640,23 @@
           showToast(`餵食了 ${petDisplayName}（消耗 2 寵物幣）！好感度隨機 +${gainExp} 🍎`);
         }
       } else if (type === 'pat') {
+        const { availableCoins } = getPetCoinsInfo();
+        if (availableCoins < 1) {
+          showToast(`寵物幣不足！撫摸一次需要 1 個寵物幣喔（每滿 150 元可獲 1 幣）。🪙`);
+          return;
+        }
+
+        petCoinsSpent += 1;
+        localStorage.setItem('deepspace_pet_coins_spent', petCoinsSpent.toString());
+
         const gainExp = Math.floor(Math.random() * 3) + 1;
         if (pet.isAngry) {
           pet.isAngry = false;
           pet.exp += gainExp;
-          showToast(`安撫了 ${petDisplayName}！牠消氣了，好感度 +${gainExp} 🐾`);
+          showToast(`安撫了 ${petDisplayName}（消耗 1 寵物幣）！牠消氣了，好感度 +${gainExp} 🐾`);
         } else {
           pet.exp += gainExp;
-          showToast(`摸了摸 ${petDisplayName}！好感度 +${gainExp} 🐾`);
+          showToast(`摸了摸 ${petDisplayName}（消耗 1 寵物幣）！好感度 +${gainExp} 🐾`);
         }
       }
 
@@ -1755,6 +1954,70 @@
       window.scrollTo(0, 0);
     }
 
+    function generateShareImage(isAllTime) {
+      const modal = document.getElementById('report-modal');
+      const username = localStorage.getItem('deepspace_username') || '獵人小姐';
+      
+      let targetRecords = [];
+      let titleRange = '';
+
+      if (isAllTime) {
+        targetRecords = [...records];
+        titleRange = '全期間所有總和 戰報';
+      } else {
+        const formattedMonth = String(selectedMonth).padStart(2, '0');
+        const selectedYearMonthStr = `${selectedYear}-${formattedMonth}`;
+        targetRecords = records.filter(r => {
+          let rDate = r.timestamp ? new Date(r.timestamp) : new Date();
+          let ym = `${rDate.getFullYear()}-${String(rDate.getMonth() + 1).padStart(2, '0')}`;
+          return ym === selectedYearMonthStr;
+        });
+        titleRange = `${selectedYear}年${formattedMonth}月 戰報`;
+      }
+
+      const totalSum = targetRecords.reduce((sum, item) => sum + item.amount, 0);
+
+      const catMap = {};
+      targetRecords.forEach(r => {
+        catMap[r.category] = (catMap[r.category] || 0) + r.amount;
+      });
+
+      document.getElementById('report-card-range').innerText = titleRange;
+      document.getElementById('report-card-user').innerText = `${username} 的深空消費記錄`;
+      document.getElementById('report-card-amount').innerText = `$${totalSum.toLocaleString()}`;
+
+      const catListContainer = document.getElementById('report-card-cats');
+      catListContainer.innerHTML = '';
+
+      const sortedCats = Object.keys(catMap).sort((a,b) => catMap[b] - catMap[a]);
+      if (sortedCats.length === 0) {
+        catListContainer.innerHTML = `<div style="font-size:0.8rem; color:var(--text-sub);">暫無消費數據</div>`;
+      } else {
+        // 僅顯示最多金額的前7個項目
+        const top7Cats = sortedCats.slice(0, 7);
+        top7Cats.forEach(cat => {
+          const amt = catMap[cat];
+          const pct = totalSum > 0 ? ((amt / totalSum) * 100).toFixed(1) : 0;
+          const item = document.createElement('div');
+          item.className = 'report-cat-item';
+          item.innerHTML = `
+            <span>${cat}</span>
+            <span style="font-weight:700;">$${amt.toLocaleString()} (${pct}%)</span>
+          `;
+          catListContainer.appendChild(item);
+        });
+      }
+
+      const quoteBox = document.getElementById('report-card-quote');
+      quoteBox.innerText = `💬 ${getRandomRoast()}`;
+
+      modal.classList.add('active');
+    }
+
+    function closeReportModal() {
+      document.getElementById('report-modal').classList.remove('active');
+    }
+
     function openCityModal() {
       const grandTotal = records.reduce((sum, item) => sum + item.amount, 0);
       const container = document.getElementById('building-grid-container');
@@ -2024,11 +2287,15 @@
       document.getElementById('edit-record-id').value = target.id;
       document.getElementById('edit-category-select').value = target.category;
       document.getElementById('edit-amount-input').value = target.amount;
+      
+      let dateVal = '';
+      if (target.timestamp) {
+        dateVal = new Date(target.timestamp).toISOString().slice(0, 10);
+      } else {
+        dateVal = new Date().toISOString().slice(0, 10);
+      }
+      document.getElementById('edit-date-input').value = dateVal;
       document.getElementById('edit-note-input').value = target.note || '';
-
-      const d = target.timestamp ? new Date(target.timestamp) : new Date();
-      const dateISO = d.toISOString().slice(0, 10);
-      document.getElementById('edit-date-input').value = dateISO;
 
       document.getElementById('edit-record-modal').classList.add('active');
     }
@@ -2039,778 +2306,242 @@
 
     function saveEditRecord() {
       const id = document.getElementById('edit-record-id').value;
-      const category = document.getElementById('edit-category-select').value;
-      const amount = parseInt(document.getElementById('edit-amount-input').value);
-      const dateVal = document.getElementById('edit-date-input').value;
-      const note = document.getElementById('edit-note-input').value.trim();
+      const target = records.find(r => r.id === id);
+      if (!target) return;
+
+      const newCat = document.getElementById('edit-category-select').value;
+      const newAmt = parseInt(document.getElementById('edit-amount-input').value);
+      const newDateStr = document.getElementById('edit-date-input').value;
+      const newNote = document.getElementById('edit-note-input').value.trim();
+
+      if (!newAmt || newAmt <= 0) {
+        showToast("請輸入有效的金額！");
+        return;
+      }
+
+      target.category = newCat;
+      target.amount = newAmt;
+      target.note = newNote;
+
+      if (newDateStr) {
+        const d = new Date(newDateStr + 'T12:00:00');
+        target.timestamp = d.getTime();
+        target.date = formatDateOnly(target.timestamp, null);
+      }
+
+      saveLocal();
+      closeEditModal();
+      showToast("已成功更新紀錄！✨");
+    }
+
+    function deleteRecord(id) {
+      showConfirmModal(
+        '🗑️ 刪除紀錄確認',
+        '確定要刪除這筆消費紀錄嗎？',
+        function() {
+          records = records.filter(r => r.id !== id);
+          saveLocal();
+          showToast("已刪除該筆紀錄！");
+        }
+      );
+    }
+
+    function processAddRecord(category, amount, note) {
+      const selectedDateVal = document.getElementById('record-date-picker').value;
+      let timestamp = Date.now();
+      
+      if (selectedDateVal) {
+        const d = new Date(selectedDateVal + 'T12:00:00');
+        timestamp = d.getTime();
+      }
+
+      const dateStr = formatDateOnly(timestamp, null);
+
+      const recordObj = {
+        id: 'rec_' + Date.now() + '_' + Math.floor(Math.random()*1000),
+        category: category,
+        amount: amount,
+        note: note,
+        date: dateStr,
+        timestamp: timestamp
+      };
+
+      if (amount > 3000) {
+        pendingRecord = recordObj;
+        openCoolDownModal();
+      } else {
+        records.unshift(recordObj);
+        saveLocal();
+        showToast(`已成功記錄：${category} $${amount.toLocaleString()}！✨`);
+      }
+    }
+
+    function openCoolDownModal() {
+      coolSeconds = 3;
+      const modal = document.getElementById('cool-down-modal');
+      const startBtn = document.getElementById('btn-start-draw');
+      const drawCard = document.getElementById('draw-result-card');
+      
+      drawCard.style.display = 'none';
+      startBtn.disabled = true;
+      startBtn.innerText = `請先冷靜 3 秒... (${coolSeconds})`;
+      document.getElementById('timer-text').innerText = `冷靜倒數：${coolSeconds} 秒`;
+
+      modal.classList.add('active');
+
+      if (coolTimer) clearInterval(coolTimer);
+      coolTimer = setInterval(() => {
+        coolSeconds--;
+        if (coolSeconds > 0) {
+          startBtn.innerText = `請先冷靜 3 秒... (${coolSeconds})`;
+          document.getElementById('timer-text').innerText = `冷靜倒數：${coolSeconds} 秒`;
+        } else {
+          clearInterval(coolTimer);
+          document.getElementById('timer-text').innerText = `冷靜完成！可進行搖籤決策 🌸`;
+          startBtn.disabled = false;
+          startBtn.innerText = `請男主為我搖籤決策 ✨`;
+        }
+      }, 1000);
+    }
+
+    function startDrawStick() {
+      const animBox = document.getElementById('stick-box-anim');
+      animBox.classList.add('shaking');
+
+      const startBtn = document.getElementById('btn-start-draw');
+      startBtn.disabled = true;
+
+      setTimeout(() => {
+        animBox.classList.remove('shaking');
+        const lucks = ["大吉", "中吉", "吉", "凶", "大凶"];
+        const luck = lucks[Math.floor(Math.random() * lucks.length)];
+
+        const selectedBoys = JSON.parse(localStorage.getItem('deepspace_selected_boys') || "[]");
+        let boy = "沈星回";
+        if (selectedBoys.length > 0) {
+          boy = selectedBoys[Math.floor(Math.random() * selectedBoys.length)];
+        }
+
+        let quote = `${boy}：『理性消費，快樂無價。』`;
+        if (boyFortuneQuotes[boy] && boyFortuneQuotes[boy][luck]) {
+          const list = boyFortuneQuotes[boy][luck];
+          quote = list[Math.floor(Math.random() * list.length)];
+        }
+
+        document.getElementById('result-luck').innerText = luck;
+        document.getElementById('result-quote').innerText = quote;
+        document.getElementById('draw-result-card').style.display = 'block';
+
+        if (luck === '凶' || luck === '大凶') {
+          startBtn.innerText = `運勢不佳，仍要堅持課金`;
+        } else {
+          startBtn.innerText = `吉星高照，確定繼續課金！`;
+        }
+
+        startBtn.onclick = function() {
+          closeCoolDownModal(true);
+        };
+        startBtn.disabled = false;
+      }, 1200);
+    }
+
+    function closeCoolDownModal(isConfirm) {
+      if (coolTimer) clearInterval(coolTimer);
+      document.getElementById('cool-down-modal').classList.remove('active');
+
+      if (isConfirm && pendingRecord) {
+        records.unshift(pendingRecord);
+        saveLocal();
+        showToast(`已成功記錄：${pendingRecord.category} $${pendingRecord.amount.toLocaleString()}！✨`);
+      } else {
+        showToast(`已取消本次高額課金記錄 🌸`);
+      }
+      pendingRecord = null;
+    }
+
+    function addOtherItem() {
+      const priceInput = document.getElementById('input-other-price');
+      const noteInput = document.getElementById('input-other-note');
+
+      const amount = parseInt(priceInput ? priceInput.value : '0');
+      const note = noteInput ? noteInput.value.trim() : '';
 
       if (!amount || amount <= 0) {
         showToast("請輸入有效的金額！");
         return;
       }
 
-      const target = records.find(r => r.id === id);
-      if (target) {
-        target.category = category;
-        target.amount = amount;
-        target.note = note;
-        if (dateVal) {
-          target.date = dateVal.replace(/-/g, '/');
-          const parsed = new Date(dateVal + 'T12:00:00');
-          target.timestamp = !isNaN(parsed.getTime()) ? parsed.getTime() : Date.now();
-        }
-        saveLocal();
-        closeEditModal();
-        showToast("紀錄修改成功！");
+      processAddRecord('其他', amount, note);
+      if (priceInput) priceInput.value = '';
+      if (noteInput) noteInput.value = '';
+    }
+
+    function toggleTreeNode(cat) {
+      const node = document.getElementById(`tree-node-${cat}`);
+      if (node) {
+        node.classList.toggle('open');
       }
     }
 
-    function updateUI() {
-      const formattedMonth = String(selectedMonth).padStart(2, '0');
-      const selectedYearMonthStr = `${selectedYear}-${formattedMonth}`;
-      
-      document.getElementById('current-month-display').innerText = `${selectedYear} 年 ${formattedMonth} 月`;
-      document.getElementById('card-month-title').innerText = `${selectedMonth} 月`;
-
-      const grandTotalSum = records.reduce((sum, item) => sum + item.amount, 0);
-      document.getElementById('grand-total-amount').innerText = `$${grandTotalSum.toLocaleString()}`;
-
-      const monthRecords = records.filter(r => {
-        let rDate = r.timestamp ? new Date(r.timestamp) : new Date();
-        let ym = `${rDate.getFullYear()}-${String(rDate.getMonth() + 1).padStart(2, '0')}`;
-        return ym === selectedYearMonthStr;
-      });
-
-      const monthlyTotal = monthRecords.reduce((sum, item) => sum + item.amount, 0);
-      document.getElementById('total-amount').innerText = `$${monthlyTotal.toLocaleString()}`;
-
-      updateBudgetDisplay(monthlyTotal);
-
-      const { availableCoins } = getPetCoinsInfo();
-      const coinDisplay = document.getElementById('pet-coin-display');
-      if (coinDisplay) {
-        coinDisplay.innerText = `${availableCoins} 幣`;
-      }
-
-      const petPageContainer = document.getElementById('pet-grid-page-container');
-      if (petPageContainer) {
-        let petsPageHTML = '';
-        pixelPets.forEach(p => {
-          const petDisplayName = p.customName || p.name;
-          
-          let statusTag = '';
-          if (p.isDead) {
-            statusTag = `<span class="pet-status-tag status-dead">🪦 紀念中</span>`;
-          } else if (p.isAngry) {
-            statusTag = `<span class="pet-status-tag status-angry">😡 生氣中</span>`;
-          } else {
-            statusTag = `<span class="pet-status-tag status-happy">😊 開心</span>`;
-          }
-
-          const iconDisplay = p.isDead ? '🪦' : p.icon;
-
-          petsPageHTML += `
-            <div class="pet-card-item ${p.isDead ? 'is-dead' : ''}">
-              <button type="button" class="btn-tombstone" title="${p.isDead ? '復活/恢復活性' : '歸類為紀念/墓碑狀態'}" onclick="togglePetDead('${p.id}')">🪦</button>
-              <div class="pixel-pet-art">${iconDisplay}</div>
-              <div class="pet-name-wrap">
-                <span class="pet-name">${petDisplayName}</span>
-                <button type="button" class="btn-rename" title="改名" onclick="renamePet('${p.id}')">✏️</button>
-              </div>
-              <div class="pet-lvl">Lv.${p.level} (好感 ${p.exp})</div>
-              ${statusTag}
-              <div class="pet-actions">
-                <button type="button" class="btn-pet-action" ${p.isDead ? 'disabled' : ''} onclick="interactPet('${p.id}', 'feed')">🍎餵食(2幣)</button>
-                <button type="button" class="btn-pet-action" ${p.isDead ? 'disabled' : ''} onclick="interactPet('${p.id}', 'pat')">🐾撫摸</button>
-              </div>
-            </div>
-          `;
-        });
-        petPageContainer.innerHTML = petsPageHTML;
-      }
-
-      const buildingPageContainer = document.getElementById('building-grid-page-container');
-      if (buildingPageContainer) {
-        let bPageHTML = '';
-        cityBuildings.forEach(b => {
-          let level = Math.floor(grandTotalSum / b.baseCost);
-          bPageHTML += `
-            <div class="building-item">
-              <div class="building-info">
-                <div class="building-name">${b.name}</div>
-                <div class="building-lvl">Lv.${level}</div>
-                <div style="font-size:0.72rem; color:var(--text-sub);">門檻：$${b.baseCost.toLocaleString()}</div>
-              </div>
-              <div>
-                <span style="font-size:0.8rem; font-weight:700; color:${level > 0 ? 'var(--success-color)' : 'var(--text-sub)'};">
-                  ${level > 0 ? '已建設 🏰' : '未解鎖 🔒'}
-                </span>
-              </div>
-            </div>
-          `;
-        });
-        buildingPageContainer.innerHTML = bPageHTML;
-      }
-
-      const openNodes = new Set();
-      document.querySelectorAll('.tree-node.open').forEach(node => {
-        if (node.dataset.category) openNodes.add(node.dataset.category);
-      });
-
-      const treeContainer = document.getElementById('tree-container');
-      treeContainer.innerHTML = '';
-
-      categories.forEach(cat => {
-        const catRecords = monthRecords.filter(r => r.category === cat)
-                                       .sort((a, b) => (b.timestamp || 0) - (a.timestamp || 0));
-        const catTotal = catRecords.reduce((sum, r) => sum + r.amount, 0);
-        const percent = monthlyTotal > 0 ? ((catTotal / monthlyTotal) * 100).toFixed(1) : "0.0";
-
-        const treeNode = document.createElement('div');
-        treeNode.className = 'tree-node';
-        treeNode.dataset.category = cat;
-        if (openNodes.has(cat)) treeNode.classList.add('open');
-
-        let childrenHTML = '';
-        if (catRecords.length === 0) {
-          childrenHTML = `<div class="tree-child-item"><span style="color: var(--text-sub);">無購買紀錄</span></div>`;
-        } else {
-          const treePageSize = 5;
-          const totalCatPages = Math.ceil(catRecords.length / treePageSize) || 1;
-          if (!treePages[cat] || treePages[cat] < 1) treePages[cat] = 1;
-          if (treePages[cat] > totalCatPages) treePages[cat] = totalCatPages;
-
-          const startIdx = (treePages[cat] - 1) * treePageSize;
-          const pagedCatRecords = catRecords.slice(startIdx, startIdx + treePageSize);
-
-          pagedCatRecords.forEach(r => {
-            let noteStr = r.note ? ` - ${r.note}` : '';
-            let dateDisplay = formatDateOnly(r.timestamp, r.date);
-            childrenHTML += `
-              <div class="tree-child-item">
-                <span>${dateDisplay}${noteStr}</span>
-                <div style="display:flex; align-items:center; gap:4px; flex-shrink:0;">
-                  <span style="font-weight:600; color:var(--primary-dark); white-space:nowrap;">$${r.amount.toLocaleString()}</span>
-                  <button type="button" class="btn-action-sm btn-edit-single" onclick="event.stopPropagation(); openEditModal('${r.id}')">修改</button>
-                </div>
-              </div>
-            `;
-          });
-
-          if (totalCatPages > 1) {
-            childrenHTML += `
-              <div class="tree-pagination">
-                <button type="button" class="btn-tree-page" ${treePages[cat] <= 1 ? 'disabled' : ''} onclick="event.stopPropagation(); changeTreePage('${cat}', -1)">◀ 上頁</button>
-                <span>${treePages[cat]} / ${totalCatPages} 頁</span>
-                <button type="button" class="btn-tree-page" ${treePages[cat] >= totalCatPages ? 'disabled' : ''} onclick="event.stopPropagation(); changeTreePage('${cat}', 1)">下頁 ▶</button>
-              </div>
-            `;
-          }
-        }
-
-        treeNode.innerHTML = `
-          <div class="tree-node-header" onclick="toggleTreeNode(this.parentElement)">
-            <div class="tree-node-title">
-              <span class="tree-toggle-icon">▶</span>
-              <span>${cat} (${catRecords.length}筆)</span>
-            </div>
-            <div class="tree-right-info">
-              <span class="cat-percent">${percent}%</span>
-              <span class="cat-total-amount">$${catTotal.toLocaleString()}</span>
-            </div>
-          </div>
-          <div class="tree-children">${childrenHTML}</div>
-        `;
-        treeContainer.appendChild(treeNode);
-      });
-
-      const searchKey = document.getElementById('search-input').value.trim().toLowerCase();
-      const selectedCat = document.getElementById('category-filter').value;
-
-      let sortedRecords = monthRecords.slice();
-
-      let filteredRecords = sortedRecords.filter(r => {
-        const matchCat = (selectedCat === 'ALL') || (r.category === selectedCat);
-        const matchSearch = (!searchKey) || 
-                            r.category.toLowerCase().includes(searchKey) || 
-                            (r.note && r.note.toLowerCase().includes(searchKey));
-        return matchCat && matchSearch;
-      });
-
-      const totalPages = Math.ceil(filteredRecords.length / pageSize) || 1;
-      if (currentPage > totalPages) currentPage = totalPages;
-      if (currentPage < 1) currentPage = 1;
-
-      const startIdx = (currentPage - 1) * pageSize;
-      const pageRecords = filteredRecords.slice(startIdx, startIdx + pageSize);
-
-      const historyContainer = document.getElementById('history-container');
-      historyContainer.innerHTML = '';
-
-      if (pageRecords.length === 0) {
-        historyContainer.innerHTML = '<div class="history-empty">當月沒有符合條件的紀錄</div>';
-      } else {
-        pageRecords.forEach((rec) => {
-          const item = document.createElement('div');
-          item.className = 'history-item';
-          let noteText = rec.note ? ` (${rec.note})` : '';
-          let dateDisplay = formatDateOnly(rec.timestamp, rec.date);
-
-          item.innerHTML = `
-            <div class="history-info">
-              <span class="history-title">${rec.category}${noteText}</span>
-              <span class="history-note">${dateDisplay}</span>
-            </div>
-            <div class="history-right">
-              <span class="history-amount">+$${rec.amount.toLocaleString()}</span>
-              <button type="button" class="btn-action-sm btn-edit-single" onclick="openEditModal('${rec.id}')">修改</button>
-              <button type="button" class="btn-action-sm btn-delete-single" onclick="deleteRecord('${rec.id}')">刪除</button>
-            </div>
-          `;
-          historyContainer.appendChild(item);
-        });
-      }
-
-      document.getElementById('page-info').innerText = `第 ${currentPage} / ${totalPages} 頁`;
-      document.getElementById('btn-prev-page').disabled = (currentPage <= 1);
-      document.getElementById('btn-next-page').disabled = (currentPage >= totalPages);
-    }
-
-    function toggleTreeNode(nodeElement) { nodeElement.classList.toggle('open'); }
-
-    function getSelectedDateStr() {
-      const selectedValue = document.getElementById('record-date-picker').value;
-      if (!selectedValue) {
-        const now = new Date();
-        const y = now.getFullYear();
-        const m = String(now.getMonth() + 1).padStart(2, '0');
-        const d = String(now.getDate()).padStart(2, '0');
-        return `${y}/${m}/${d}`;
-      }
-      return selectedValue.replace(/-/g, '/');
-    }
-
-    function getSelectedTimestamp() {
-      const selectedValue = document.getElementById('record-date-picker').value;
-      if (!selectedValue) return Date.now();
-      const parsedDate = new Date(selectedValue + 'T12:00:00');
-      return isNaN(parsedDate.getTime()) ? Date.now() : parsedDate.getTime();
-    }
-
-    function checkAndProcessRecord(record, clearInputCallback) {
-      if (record.amount > 3000) {
-        pendingRecord = { record, clearInputCallback };
-        openCoolDownModal();
-      } else {
-        executeAddRecord(record, clearInputCallback);
-      }
-    }
-
-    function executeAddRecord(record, clearInputCallback) {
-      records.unshift(record);
-      currentPage = 1;
-      saveLocal();
-      if (clearInputCallback) clearInputCallback();
-      showToast(getRandomRoast());
-    }
-
-    function openCoolDownModal() {
-      coolSeconds = 3;
-      document.getElementById('draw-result-card').style.display = 'none';
-      document.getElementById('stick-box-anim').innerText = '🎍';
-      
-      const drawBtn = document.getElementById('btn-start-draw');
-      drawBtn.disabled = true;
-      drawBtn.innerText = `請先冷靜 3 秒... (${coolSeconds})`;
-      drawBtn.onclick = startDrawStick;
-
-      document.getElementById('timer-text').innerText = `冷靜倒數：${coolSeconds} 秒`;
-      document.getElementById('cool-down-modal').classList.add('active');
-
-      if (coolTimer) clearInterval(coolTimer);
-      coolTimer = setInterval(() => {
-        coolSeconds--;
-        if (coolSeconds > 0) {
-          document.getElementById('timer-text').innerText = `冷靜倒數：${coolSeconds} 秒`;
-          drawBtn.innerText = `請先冷靜 3 秒... (${coolSeconds})`;
-        } else {
-          clearInterval(coolTimer);
-          document.getElementById('timer-text').innerText = `冷靜時間結束，可以搖籤囉！`;
-          drawBtn.disabled = false;
-          drawBtn.innerText = `🎲 開始搖籤決策`;
-        }
-      }, 1000);
-    }
-
-    function startDrawStick() {
-      const stickBox = document.getElementById('stick-box-anim');
-      stickBox.classList.add('shaking');
-
-      setTimeout(() => {
-        stickBox.classList.remove('shaking');
-        stickBox.innerText = '📜';
-
-        let userSelectedBoys = JSON.parse(localStorage.getItem('deepspace_selected_boys') || "[]");
-        const allBoys = ["沈星回", "黎深", "祁煜", "秦徹", "夏以晝"];
-        if (userSelectedBoys.length === 0) userSelectedBoys = allBoys;
-        
-        const chosenBoy = userSelectedBoys[Math.floor(Math.random() * userSelectedBoys.length)];
-
-        const rand = Math.random() * 100;
-        let luck = "大吉";
-        if (rand < 30) {
-          luck = "大吉";
-        } else if (rand < 60) {
-          luck = "中吉";
-        } else if (rand < 75) {
-          luck = "吉";
-        } else if (rand < 90) {
-          luck = "凶";
-        } else {
-          luck = "大凶";
-        }
-
-        const quotesPool = boyFortuneQuotes[chosenBoy][luck];
-        const selectedQuote = quotesPool[Math.floor(Math.random() * quotesPool.length)];
-
-        const resultCard = document.getElementById('draw-result-card');
-        const luckDisplay = document.getElementById('result-luck');
-        const quoteDisplay = document.getElementById('result-quote');
-
-        luckDisplay.innerText = `${chosenBoy} 籤運：【${luck}】`;
-        quoteDisplay.innerText = selectedQuote;
-
-        if (luck.includes("凶")) {
-          luckDisplay.style.color = "var(--danger-color)";
-          resultCard.style.borderColor = "var(--danger-color)";
-          resultCard.style.background = "var(--danger-light)";
-        } else {
-          luckDisplay.style.color = "var(--success-color)";
-          resultCard.style.borderColor = "var(--success-color)";
-          resultCard.style.background = "var(--primary-light)";
-        }
-
-        resultCard.style.display = 'block';
-
-        const drawBtn = document.getElementById('btn-start-draw');
-        drawBtn.innerText = luck.includes("凶") ? "我不聽！硬要課金 💸" : "加持成功！確定加入 ✅";
-        drawBtn.onclick = confirmForceAddRecord;
-      }, 1200);
-    }
-
-    function confirmForceAddRecord() {
-      if (pendingRecord) {
-        executeAddRecord(pendingRecord.record, pendingRecord.clearInputCallback);
-        pendingRecord = null;
-      }
-      closeCoolDownModal(true);
-    }
-
-    function closeCoolDownModal(isAdded) {
-      if (coolTimer) clearInterval(coolTimer);
-      document.getElementById('cool-down-modal').classList.remove('active');
-      if (!isAdded) {
-        pendingRecord = null;
-        showToast("已冷靜下來，成功守護錢包！🌸");
-      }
-    }
-
-    function addItem(name, unitPrice, inputId) {
-      const input = document.getElementById(inputId);
-      const qty = parseInt(input.value) || 1;
-      if (qty <= 0) return;
-
-      const record = {
-        id: Date.now().toString() + Math.random().toString(36).substr(2, 5),
-        category: name,
-        amount: unitPrice * qty,
-        note: qty > 1 ? `數量 x${qty}` : '',
-        date: getSelectedDateStr(),
-        timestamp: getSelectedTimestamp()
-      };
-      
-      checkAndProcessRecord(record, () => { input.value = "1"; });
-    }
-
-    function addCustomItem(name, inputId) {
-      const input = document.getElementById(inputId);
-      const amount = parseInt(input.value);
-      if (!amount || amount <= 0) {
-        showToast("請輸入正確的金額！");
-        return;
-      }
-      const record = {
-        id: Date.now().toString() + Math.random().toString(36).substr(2, 5),
-        category: name,
-        amount: amount,
-        note: '',
-        date: getSelectedDateStr(),
-        timestamp: getSelectedTimestamp()
-      };
-
-      checkAndProcessRecord(record, () => { input.value = ""; });
-    }
-
-    function addOtherItem() {
-      const priceInput = document.getElementById('input-other-price');
-      const noteInput = document.getElementById('input-other-note');
-      const amount = parseInt(priceInput.value);
-      if (!amount || amount <= 0) {
-        showToast("請輸入正確的金額！");
-        return;
-      }
-      const record = {
-        id: Date.now().toString() + Math.random().toString(36).substr(2, 5),
-        category: '其他',
-        amount: amount,
-        note: noteInput.value.trim(),
-        date: getSelectedDateStr(),
-        timestamp: getSelectedTimestamp()
-      };
-
-      checkAndProcessRecord(record, () => { 
-        priceInput.value = "";
-        noteInput.value = "";
-      });
-    }
-
-    function deleteRecord(id) {
-      records = records.filter(r => r.id !== id);
-      saveLocal();
-      showToast("已成功刪除該筆消費！");
-    }
-
-    /* 戰報圖片生成 (設定為 1920*1080 滿版排版) */
-    function generateShareImage(isAllTime = false) {
-      const dpr = Math.min(window.devicePixelRatio || 2, 3);
-      const baseWidth = 1920;
-      const baseHeight = 1080;
-
-      const canvas = document.createElement('canvas');
-      canvas.width = baseWidth * dpr;
-      canvas.height = baseHeight * dpr;
-
-      const ctx = canvas.getContext('2d');
-      ctx.scale(dpr, dpr);
-
-      const userName = localStorage.getItem('deepspace_username') || '獵人小姐';
-      const userAvatar = localStorage.getItem('deepspace_avatar') || '🌸';
-      const formattedMonth = String(selectedMonth).padStart(2, '0');
-      const selectedYearMonthStr = `${selectedYear}-${formattedMonth}`;
-
-      let targetRecords = [];
-      let displayTotal = 0;
-      let titleText = "";
-      let subtitleText = "";
-
-      if (isAllTime) {
-        targetRecords = records;
-        displayTotal = records.reduce((sum, item) => sum + item.amount, 0);
-        titleText = "✨ 戀與深空 全期間總累積戰報 ✨";
-        subtitleText = `獵人：${userName} | 歷史全部投入總和`;
-      } else {
-        targetRecords = records.filter(r => {
-          let rDate = r.timestamp ? new Date(r.timestamp) : new Date();
-          let ym = `${rDate.getFullYear()}-${String(rDate.getMonth() + 1).padStart(2, '0')}`;
-          return ym === selectedYearMonthStr;
-        });
-        displayTotal = targetRecords.reduce((sum, item) => sum + item.amount, 0);
-        titleText = "✨ 戀與深空 專屬課金戰報 ✨";
-        subtitleText = `獵人：${userName} | ${selectedYear} 年 ${formattedMonth} 月`;
-      }
-
-      const computedStyle = getComputedStyle(document.documentElement);
-      const gradientStart = computedStyle.getPropertyValue('--gradient-start').trim() || '#a392cc';
-      const gradientEnd = computedStyle.getPropertyValue('--gradient-end').trim() || '#c4b5e2';
-      const cardBg = computedStyle.getPropertyValue('--card-bg').trim() || '#ffffff';
-      const primaryDark = computedStyle.getPropertyValue('--primary-dark').trim() || '#705b9e';
-      const primaryLight = computedStyle.getPropertyValue('--primary-light').trim() || '#f0ebf8';
-      const primaryColor = computedStyle.getPropertyValue('--primary-color').trim() || '#9d8ec7';
-      const textMain = computedStyle.getPropertyValue('--text-main').trim() || '#433952';
-      const textSub = computedStyle.getPropertyValue('--text-sub').trim() || '#877b99';
-
-      // 繪製背景
-      const bgGrad = ctx.createLinearGradient(0, 0, baseWidth, baseHeight);
-      bgGrad.addColorStop(0, gradientStart);
-      bgGrad.addColorStop(1, gradientEnd);
-      ctx.fillStyle = bgGrad;
-      ctx.fillRect(0, 0, baseWidth, baseHeight);
-
-      // 主卡片背景 (滿版邊距 50px)
-      ctx.fillStyle = cardBg;
-      roundRect(ctx, 50, 50, baseWidth - 100, baseHeight - 100, 32, true, false);
-
-      // 頂部標題區
-      ctx.fillStyle = primaryDark;
-      ctx.font = 'bold 44px "Microsoft JhengHei", sans-serif';
-      ctx.textAlign = 'left';
-      ctx.fillText(titleText, 90, 130);
-
-      ctx.fillStyle = textSub;
-      ctx.font = '28px "Microsoft JhengHei", sans-serif';
-      ctx.fillText(subtitleText, 90, 175);
-
-      // 繪製分隔線
-      ctx.strokeStyle = primaryLight;
-      ctx.lineWidth = 3;
-      ctx.beginPath();
-      ctx.moveTo(90, 205);
-      ctx.lineTo(baseWidth - 90, 205);
-      ctx.stroke();
-
-      // ================= 左欄 (x: 90 ~ 870, 寬度: 780) =================
-      const leftX = 90;
-      const leftWidth = 780;
-
-      // 1. 總投入卡片
-      const totalCardGrad = ctx.createLinearGradient(leftX, 235, leftX + leftWidth, 425);
-      totalCardGrad.addColorStop(0, primaryColor);
-      totalCardGrad.addColorStop(1, primaryDark);
-      ctx.fillStyle = totalCardGrad;
-      roundRect(ctx, leftX, 235, leftWidth, 190, 24, true, false);
-
-      ctx.fillStyle = '#ffffff';
-      ctx.font = '28px "Microsoft JhengHei", sans-serif';
-      ctx.fillText(isAllTime ? '🌐 全期間累積總投入' : '💳 本月累積總支出', leftX + 40, 285);
-
-      ctx.font = 'bold 68px -apple-system, sans-serif';
-      ctx.fillText(`$${displayTotal.toLocaleString()}`, leftX + 40, 375);
-
-      // 2. 陪伴男主與寵物狀況
-      ctx.fillStyle = primaryLight;
-      roundRect(ctx, leftX, 450, leftWidth, 230, 24, true, false);
-
-      const selectedBoys = JSON.parse(localStorage.getItem('deepspace_selected_boys') || "[]");
-      const boysStr = selectedBoys.length > 0 ? selectedBoys.join('、') : '深空男主們';
-      
-      let alivePets = pixelPets.filter(p => !p.isDead);
-      let topPet = (alivePets.length > 0 ? alivePets : pixelPets).slice().sort((a,b) => b.exp - a.exp)[0];
-      let topPetName = topPet ? (topPet.customName || topPet.name) : '無';
-      let topPetLvl = topPet ? `Lv.${topPet.level}` : '';
-      let topPetIcon = topPet ? (topPet.isDead ? '🪦' : topPet.icon) : '🐾';
-
-      ctx.fillStyle = primaryDark;
-      ctx.font = 'bold 30px "Microsoft JhengHei", sans-serif';
-      ctx.fillText('💖 獵人夥伴與寵物陪伴狀況', leftX + 35, 498);
-
-      ctx.fillStyle = textMain;
-      ctx.font = '26px "Microsoft JhengHei", sans-serif';
-      ctx.fillText(`專屬陪伴男主：${boysStr}`, leftX + 35, 550);
-      ctx.fillText(`最高好感寵物：${topPetIcon} ${topPetName} (${topPetLvl})`, leftX + 35, 595);
-
-      const grandTotalSum = records.reduce((sum, item) => sum + item.amount, 0);
-      const petCoinsEarned = Math.floor(grandTotalSum / 500);
-      ctx.fillText(`累積獲得寵物幣：🪙 ${petCoinsEarned} 幣`, leftX + 35, 640);
-
-      // 3. 臨空市建設地產概況
-      ctx.fillStyle = primaryLight;
-      roundRect(ctx, leftX, 705, leftWidth, 255, 24, true, false);
-
-      ctx.fillStyle = primaryDark;
-      ctx.font = 'bold 30px "Microsoft JhengHei", sans-serif';
-      ctx.fillText('🏰 臨空市建設地產概況', leftX + 35, 750);
-
-      let bY = 795;
-      cityBuildings.forEach((b, idx) => {
-        let level = Math.floor(grandTotalSum / b.baseCost);
-        ctx.fillStyle = textMain;
-        ctx.font = '24px "Microsoft JhengHei", sans-serif';
-        const statusText = level > 0 ? `已建設 (Lv.${level})` : '未解鎖 🔒';
-        ctx.fillText(`${b.name}`, leftX + 35, bY);
-        ctx.fillStyle = level > 0 ? primaryDark : textSub;
-        ctx.font = 'bold 24px "Microsoft JhengHei", sans-serif';
-        ctx.textAlign = 'right';
-        ctx.fillText(statusText, leftX + leftWidth - 35, bY);
-        ctx.textAlign = 'left';
-        bY += 42;
-      });
-
-      // ================= 右欄 (x: 910 ~ 1830, 寬度: 920) =================
-      const rightX = 910;
-      const rightWidth = 920;
-
-      // 1. 各項分類統計區 (滿版雙欄佈局)
-      ctx.fillStyle = primaryDark;
-      ctx.font = 'bold 32px "Microsoft JhengHei", sans-serif';
-      ctx.fillText('📊 各分類投入明細', rightX, 268);
-
-      let catY = 320;
-      const colWidth = 440;
-
-      categories.forEach((cat, index) => {
-        const isSecondCol = index >= 7;
-        const currentX = isSecondCol ? rightX + 480 : rightX;
-        const currentY = isSecondCol ? catY + (index - 7) * 62 : catY + index * 62;
-
-        const catRecs = targetRecords.filter(r => r.category === cat);
-        const catSum = catRecs.reduce((sum, r) => sum + r.amount, 0);
-        const pct = displayTotal > 0 ? ((catSum / displayTotal) * 100).toFixed(1) : "0.0";
-
-        ctx.fillStyle = primaryLight;
-        roundRect(ctx, currentX, currentY, colWidth, 52, 12, true, false);
-
-        ctx.fillStyle = textMain;
-        ctx.font = 'bold 22px "Microsoft JhengHei", sans-serif';
-        ctx.fillText(cat, currentX + 18, currentY + 34);
-
-        ctx.fillStyle = primaryDark;
-        ctx.font = 'bold 22px -apple-system, sans-serif';
-        ctx.textAlign = 'right';
-        ctx.fillText(`$${catSum.toLocaleString()} (${pct}%)`, currentX + colWidth - 18, currentY + 34);
-        ctx.textAlign = 'left';
-      });
-
-      // 2. 男主語錄卡片 (填滿底部)
-      const quoteY = 780;
-      ctx.fillStyle = primaryLight;
-      roundRect(ctx, rightX, quoteY, rightWidth, 180, 24, true, false);
-
-      ctx.fillStyle = primaryDark;
-      ctx.font = 'bold 26px "Microsoft JhengHei", sans-serif';
-      ctx.fillText('💬 男主甜言陪伴語錄', rightX + 30, quoteY + 45);
-
-      const quoteText = getRandomRoast();
-      ctx.fillStyle = textMain;
-      ctx.font = 'italic 23px "Microsoft JhengHei", sans-serif';
-
-      // 文字自動折行
-      const maxQWidth = rightWidth - 60;
-      let words = quoteText.split('');
-      let line = '';
-      let lineY = quoteY + 95;
-
-      for (let n = 0; n < words.length; n++) {
-        let testLine = line + words[n];
-        let metrics = ctx.measureText(testLine);
-        if (metrics.width > maxQWidth && n > 0) {
-          ctx.fillText(line, rightX + 30, lineY);
-          line = words[n];
-          lineY += 36;
-        } else {
-          line = testLine;
-        }
-      }
-      ctx.fillText(line, rightX + 30, lineY);
-
-      // 頁腳聲明
-      ctx.fillStyle = textSub;
-      ctx.font = '20px "Microsoft JhengHei", sans-serif';
-      ctx.textAlign = 'right';
-      ctx.fillText('戀與深空專屬記帳系統 | 製作者：@maixh_016', baseWidth - 90, baseHeight - 68);
-
-      // 導出圖片下載
-      const imageURL = canvas.toDataURL("image/png");
-      const downloadLink = document.createElement("a");
-      const fileNameStr = isAllTime ? `戀與深空_全期間戰報.png` : `戀與深空_${selectedYear}年${formattedMonth}月戰報.png`;
-      downloadLink.href = imageURL;
-      downloadLink.download = fileNameStr;
-      document.body.appendChild(downloadLink);
-      downloadLink.click();
-      document.body.removeChild(downloadLink);
-      showToast(`1920x1080 高解析度戰報圖片已成功生成並下載！✨`);
-    }
-
-    // Canvas 圓角矩形繪製工具函式
-    function roundRect(ctx, x, y, width, height, radius, fill, stroke) {
-      if (typeof stroke === 'undefined') stroke = false;
-      if (typeof radius === 'undefined') radius = 5;
-      if (typeof radius === 'number') {
-        radius = {tl: radius, tr: radius, br: radius, bl: radius};
-      } else {
-        var defaultRadius = {tl: 0, tr: 0, br: 0, bl: 0};
-        for (var side in defaultRadius) {
-          radius[side] = radius[side] || defaultRadius[side];
-        }
-      }
-      ctx.beginPath();
-      ctx.moveTo(x + radius.tl, y);
-      ctx.lineTo(x + width - radius.tr, y);
-      ctx.quadraticCurveTo(x + width, y, x + width, y + radius.tr);
-      ctx.lineTo(x + width, y + height - radius.br);
-      ctx.quadraticCurveTo(x + width, y + height, x + width - radius.br, y + height);
-      ctx.lineTo(x + radius.bl, y + height);
-      ctx.quadraticCurveTo(x, y + height, x, y + height - radius.bl);
-      ctx.lineTo(x, y + radius.tl);
-      ctx.quadraticCurveTo(x, y, x + radius.tl, y);
-      ctx.closePath();
-      if (fill) ctx.fill();
-      if (stroke) ctx.stroke();
-    }
-
-    let reportChartInstance = null;
-
-    function navigateToReport(range) {
+    let trendChartInstance = null;
+    function navigateToReport(rangeVal) {
       document.getElementById('page-home').classList.remove('active');
       document.getElementById('page-pet-city').classList.remove('active');
       document.getElementById('page-report').classList.add('active');
       window.scrollTo(0, 0);
 
-      document.getElementById('report-range-select').value = "";
-      renderReportChart(range);
+      const titleMap = {
+        '7': '近 7 天支出趨勢圖',
+        '30': '近 1 個月支出趨勢圖',
+        '180': '近 6 個月支出趨勢圖',
+        '365': '近 1 年支出趨勢圖',
+        'ALL': '全部歷史紀錄趨勢圖'
+      };
+      document.getElementById('report-page-title').innerText = `📊 ${titleMap[rangeVal] || '支出趨勢分析'}`;
+      renderReportChart(rangeVal);
     }
 
-    function renderReportChart(rangeKey) {
-      const titleElem = document.getElementById('report-page-title');
-      let titleText = "📊 支出趨勢分析";
+    function renderReportChart(rangeVal) {
+      const ctx = document.getElementById('trendChart');
+      if (!ctx) return;
 
-      let now = new Date();
-      let filterTime = 0;
+      let filteredRecords = [...records];
+      const now = Date.now();
 
-      if (rangeKey === 7) {
-        titleText = "📊 近 7 天支出趨勢圖";
-        filterTime = now.getTime() - (7 * 24 * 60 * 60 * 1000);
-      } else if (rangeKey === 30) {
-        titleText = "📊 近 1 個月支出趨勢圖";
-        filterTime = now.getTime() - (30 * 24 * 60 * 60 * 1000);
-      } else if (rangeKey === 180) {
-        titleText = "📊 近 6 個月支出趨勢圖";
-        filterTime = now.getTime() - (180 * 24 * 60 * 60 * 1000);
-      } else if (rangeKey === 365) {
-        titleText = "📊 近 1 年支出趨勢圖";
-        filterTime = now.getTime() - (365 * 24 * 60 * 60 * 1000);
-      } else {
-        titleText = "📊 全部歷史紀錄趨勢圖";
-        filterTime = 0;
+      if (rangeVal !== 'ALL') {
+        const days = parseInt(rangeVal);
+        const limitMs = days * 24 * 60 * 60 * 1000;
+        filteredRecords = filteredRecords.filter(r => (now - r.timestamp) <= limitMs);
       }
-      titleElem.innerText = titleText;
 
-      let filtered = records.filter(r => (r.timestamp || 0) >= filterTime);
-      filtered.sort((a, b) => (a.timestamp || 0) - (b.timestamp || 0));
-
-      let grouped = {};
-      filtered.forEach(r => {
-        let dateStr = formatDateOnly(r.timestamp, r.date);
-        if (!grouped[dateStr]) grouped[dateStr] = 0;
-        grouped[dateStr] += r.amount;
+      const dateGroupMap = {};
+      filteredRecords.forEach(r => {
+        const dStr = formatDateOnly(r.timestamp, r.date);
+        dateGroupMap[dStr] = (dateGroupMap[dStr] || 0) + r.amount;
       });
 
-      let labels = Object.keys(grouped);
-      let data = Object.values(grouped);
+      const sortedDates = Object.keys(dateGroupMap).sort((a,b) => new Date(a).getTime() - new Date(b).getTime());
+      const dataPoints = sortedDates.map(d => dateGroupMap[d]);
 
-      const computedStyle = getComputedStyle(document.documentElement);
-      const primaryColor = computedStyle.getPropertyValue('--primary-color').trim() || '#9d8ec7';
-      const primaryDark = computedStyle.getPropertyValue('--primary-dark').trim() || '#705b9e';
-
-      const ctx = document.getElementById('trendChart').getContext('2d');
-
-      if (reportChartInstance) {
-        reportChartInstance.destroy();
+      if (trendChartInstance) {
+        trendChartInstance.destroy();
       }
 
-      reportChartInstance = new Chart(ctx, {
+      const primaryColor = getComputedStyle(document.documentElement).getPropertyValue('--primary-color').trim() || '#9d8ec7';
+
+      trendChartInstance = new Chart(ctx, {
         type: 'line',
         data: {
-          labels: labels.length > 0 ? labels : ['無資料'],
+          labels: sortedDates.length > 0 ? sortedDates : ['無數據'],
           datasets: [{
-            label: '每日支出 ($)',
-            data: data.length > 0 ? data : [0],
-            borderColor: primaryDark,
+            label: '每日總支出 ($)',
+            data: dataPoints.length > 0 ? dataPoints : [0],
+            borderColor: primaryColor,
             backgroundColor: primaryColor + '33',
-            borderWidth: 2,
             fill: true,
             tension: 0.3,
             pointRadius: 4,
-            pointBackgroundColor: primaryDark
+            pointHoverRadius: 6
           }]
         },
         options: {
@@ -2820,18 +2551,213 @@
             legend: { display: false }
           },
           scales: {
-            x: {
-              ticks: { font: { size: 10 } }
-            },
             y: {
               beginAtZero: true,
-              ticks: { font: { size: 10 } }
+              grid: { color: '#e6e0f0' }
+            },
+            x: {
+              grid: { display: false }
             }
           }
         }
       });
     }
 
+    function updateUI() {
+      const formattedMonth = String(selectedMonth).padStart(2, '0');
+      document.getElementById('current-month-display').innerText = `${selectedYear} 年 ${formattedMonth} 月`;
+      document.getElementById('card-month-title').innerText = `${selectedMonth}月`;
+
+      const selectedYearMonthStr = `${selectedYear}-${formattedMonth}`;
+      
+      const monthlyRecords = records.filter(r => {
+        let rDate = r.timestamp ? new Date(r.timestamp) : new Date();
+        let ym = `${rDate.getFullYear()}-${String(rDate.getMonth() + 1).padStart(2, '0')}`;
+        return ym === selectedYearMonthStr;
+      });
+
+      const monthlyTotalSum = monthlyRecords.reduce((sum, item) => sum + item.amount, 0);
+      document.getElementById('total-amount').innerText = `$${monthlyTotalSum.toLocaleString()}`;
+
+      const grandTotalSum = records.reduce((sum, item) => sum + item.amount, 0);
+      document.getElementById('grand-total-amount').innerText = `$${grandTotalSum.toLocaleString()}`;
+
+      updateBudgetDisplay(monthlyTotalSum);
+
+      const treeContainer = document.getElementById('tree-container');
+      treeContainer.innerHTML = '';
+
+      const catMap = {};
+      monthlyRecords.forEach(r => {
+        if (!catMap[r.category]) catMap[r.category] = [];
+        catMap[r.category].push(r);
+      });
+
+      const existingCategories = Object.keys(catMap);
+      if (existingCategories.length === 0) {
+        treeContainer.innerHTML = `<div class="history-empty">本月尚無分類消費數據</div>`;
+      } else {
+        existingCategories.forEach(cat => {
+          const items = catMap[cat];
+          const catSum = items.reduce((s, i) => s + i.amount, 0);
+          const percent = monthlyTotalSum > 0 ? ((catSum / monthlyTotalSum) * 100).toFixed(1) : 0;
+
+          const catPageSize = 3;
+          if (!treePages[cat]) treePages[cat] = 1;
+          const totalCatPages = Math.ceil(items.length / catPageSize) || 1;
+          if (treePages[cat] > totalCatPages) treePages[cat] = totalCatPages;
+
+          const startIdx = (treePages[cat] - 1) * catPageSize;
+          const paginatedItems = items.slice(startIdx, startIdx + catPageSize);
+
+          const node = document.createElement('div');
+          node.className = 'tree-node';
+          node.id = `tree-node-${cat}`;
+
+          let childrenHtml = paginatedItems.map(item => `
+            <div class="tree-child-item">
+              <span>${formatDateOnly(item.timestamp, item.date)} ${item.note ? `(${item.note})` : ''}</span>
+              <span style="font-weight:600;">$${item.amount.toLocaleString()}</span>
+            </div>
+          `).join('');
+
+          if (totalCatPages > 1) {
+            childrenHtml += `
+              <div class="tree-pagination">
+                <button type="button" class="btn-tree-page" onclick="changeTreePage('${cat}', -1)" ${treePages[cat] <= 1 ? 'disabled' : ''}>上一頁</button>
+                <span>第 ${treePages[cat]} / ${totalCatPages} 頁</span>
+                <button type="button" class="btn-tree-page" onclick="changeTreePage('${cat}', 1)" ${treePages[cat] >= totalCatPages ? 'disabled' : ''}>下一頁</button>
+              </div>
+            `;
+          }
+
+          node.innerHTML = `
+            <div class="tree-node-header" onclick="toggleTreeNode('${cat}')">
+              <div class="tree-node-title">
+                <span class="tree-toggle-icon">▶</span>
+                <span>${cat} (${items.length}筆)</span>
+              </div>
+              <div class="tree-right-info">
+                <span class="cat-percent">${percent}%</span>
+                <span class="cat-total-amount">$${catSum.toLocaleString()}</span>
+              </div>
+            </div>
+            <div class="tree-children">
+              ${childrenHtml}
+            </div>
+          `;
+          treeContainer.appendChild(node);
+        });
+      }
+
+      const searchVal = document.getElementById('search-input').value.toLowerCase().trim();
+      const filterCatVal = document.getElementById('category-filter').value;
+
+      let historyFiltered = monthlyRecords.filter(r => {
+        const matchesSearch = (r.note && r.note.toLowerCase().includes(searchVal)) || 
+                              (r.category && r.category.toLowerCase().includes(searchVal));
+        const matchesCat = (filterCatVal === 'ALL') || (r.category === filterCatVal);
+        return matchesSearch && matchesCat;
+      });
+
+      const historyContainer = document.getElementById('history-container');
+      historyContainer.innerHTML = '';
+
+      const totalHistoryPages = Math.ceil(historyFiltered.length / pageSize) || 1;
+      if (currentPage > totalHistoryPages) currentPage = totalHistoryPages;
+
+      document.getElementById('page-info').innerText = `第 ${currentPage} / ${totalHistoryPages} 頁`;
+      document.getElementById('btn-prev-page').disabled = (currentPage <= 1);
+      document.getElementById('btn-next-page').disabled = (currentPage >= totalHistoryPages);
+
+      if (historyFiltered.length === 0) {
+        historyContainer.innerHTML = `<div class="history-empty">尚無消費紀錄</div>`;
+      } else {
+        const startHistoryIdx = (currentPage - 1) * pageSize;
+        const pageItems = historyFiltered.slice(startHistoryIdx, startHistoryIdx + pageSize);
+
+        pageItems.forEach(item => {
+          const div = document.createElement('div');
+          div.className = 'history-item';
+          div.innerHTML = `
+            <div class="history-info">
+              <div class="history-title">${item.category}</div>
+              <div class="history-note">${formatDateOnly(item.timestamp, item.date)} ${item.note ? `• ${item.note}` : ''}</div>
+            </div>
+            <div class="history-right">
+              <span class="history-amount">$${item.amount.toLocaleString()}</span>
+              <button type="button" class="btn-action-sm btn-edit-single" onclick="openEditModal('${item.id}')">✏️</button>
+              <button type="button" class="btn-action-sm btn-delete-single" onclick="deleteRecord('${item.id}')">🗑️</button>
+            </div>
+          `;
+          historyContainer.appendChild(div);
+        });
+      }
+
+      const { availableCoins } = getPetCoinsInfo();
+      const coinDisp = document.getElementById('pet-coin-display');
+      if (coinDisp) coinDisp.innerText = `${availableCoins} 幣`;
+
+      const petGrid = document.getElementById('pet-grid-page-container');
+      if (petGrid) {
+        petGrid.innerHTML = '';
+        pixelPets.forEach(pet => {
+          const petDisplayName = pet.customName || pet.name;
+          const card = document.createElement('div');
+          card.className = `pet-card-item ${pet.isDead ? 'is-dead' : ''}`;
+          
+          let statusTag = `<span class="pet-status-tag status-happy">開心 🌸</span>`;
+          if (pet.isDead) {
+            statusTag = `<span class="pet-status-tag status-dead">星空紀念 🪦</span>`;
+          } else if (pet.isAngry) {
+            statusTag = `<span class="pet-status-tag status-angry">生氣中 😾</span>`;
+          }
+
+          card.innerHTML = `
+            <button type="button" class="btn-tombstone" title="${pet.isDead ? '恢復活力' : '設為墓碑紀念'}" onclick="togglePetDead('${pet.id}')">🪦</button>
+            <div class="pixel-pet-art">${pet.isDead ? '🪦' : pet.icon}</div>
+            <div class="pet-name-wrap">
+              <span class="pet-name">${petDisplayName}</span>
+              <button type="button" class="btn-rename" onclick="renamePet('${pet.id}')" title="重命名">✏️</button>
+            </div>
+            <div class="pet-lvl">Lv.${pet.level} (${pet.exp} 好感度)</div>
+            ${statusTag}
+            <div class="pet-actions">
+              <button type="button" class="btn-pet-action" onclick="interactPet('${pet.id}', 'feed')" ${pet.isDead ? 'disabled' : ''}>餵食(2幣)</button>
+              <button type="button" class="btn-pet-action" onclick="interactPet('${pet.id}', 'pat')" ${pet.isDead ? 'disabled' : ''}>撫摸(1幣)</button>
+            </div>
+          `;
+          petGrid.appendChild(card);
+        });
+      }
+
+      const bGridPage = document.getElementById('building-grid-page-container');
+      if (bGridPage) {
+        bGridPage.innerHTML = '';
+        cityBuildings.forEach(b => {
+          let level = Math.floor(grandTotalSum / b.baseCost);
+          let progress = level > 0 ? 100 : Math.min(Math.floor((grandTotalSum / b.baseCost) * 100), 100);
+
+          const item = document.createElement('div');
+          item.className = 'building-item';
+          item.innerHTML = `
+            <div class="building-info">
+              <div class="building-name">${b.name}</div>
+              <div class="building-lvl">Lv.${level} (${progress}% 繁榮度)</div>
+              <div style="font-size:0.72rem; color:var(--text-sub);">解鎖/升級門檻：$${b.baseCost.toLocaleString()}</div>
+            </div>
+            <div>
+              <span style="font-size:0.8rem; font-weight:700; color:${level > 0 ? 'var(--success-color)' : 'var(--text-sub)'};">
+                ${level > 0 ? '已建設 🏰' : '未解鎖 🔒'}
+              </span>
+            </div>
+          `;
+          bGridPage.appendChild(item);
+        });
+      }
+    }
+
+    renderItemCards();
     updateUI();
   </script>
 </body>
