@@ -1,0 +1,2842 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <title>戀與深空 專屬記帳系統</title>
+  <!-- 載入 Chart.js 圖表庫 -->
+  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+  <style>
+    /* 預設主題：極光紫 */
+    :root {
+      --bg-color: #f8f5fc;
+      --card-bg: #ffffff;
+      --primary-color: #9d8ec7;
+      --primary-light: #f0ebf8;
+      --primary-dark: #705b9e;
+      --accent-pink: #f3d5df;
+      --accent-gold: #d8b368;
+      --text-main: #433952;
+      --text-sub: #877b99;
+      --border-color: #e6e0f0;
+      --danger-color: #e57373;
+      --danger-light: #fbe9e7;
+      --warning-color: #ffb74d;
+      --success-color: #66bb6a;
+      --gradient-start: #a392cc;
+      --gradient-end: #c4b5e2;
+    }
+
+    /* 高級感主題延伸 */
+    [data-theme="qiyu"] {
+      --bg-color: #faf4f6;
+      --card-bg: #ffffff;
+      --primary-color: #e5829d;
+      --primary-light: #fbe8ee;
+      --primary-dark: #b84c6c;
+      --text-main: #5a4048;
+      --text-sub: #9e828a;
+      --border-color: #f0e1e6;
+      --gradient-start: #e5829d;
+      --gradient-end: #f0a3b8;
+    }
+
+    [data-theme="green"] {
+      --bg-color: #f4fbf5;
+      --card-bg: #ffffff;
+      --primary-color: #7bc67e;
+      --primary-light: #edf7ed;
+      --primary-dark: #3b8740;
+      --text-main: #2b3a2c;
+      --text-sub: #719b73;
+      --border-color: #d8eed9;
+      --gradient-start: #7bc67e;
+      --gradient-end: #a3e0a6;
+    }
+
+    [data-theme="xiayizhou"] {
+      --bg-color: #fff9f5;
+      --card-bg: #ffffff;
+      --primary-color: #e07a5f;
+      --primary-light: #fdf0eb;
+      --primary-dark: #ad4c34;
+      --text-main: #4a3630;
+      --text-sub: #967d75;
+      --border-color: #f5dfd5;
+      --gradient-start: #e07a5f;
+      --gradient-end: #f2a68d;
+    }
+
+    [data-theme="qinche"] {
+      --bg-color: #fdf6f6;
+      --card-bg: #ffffff;
+      --primary-color: #d9534f;
+      --primary-light: #fdeaea;
+      --primary-dark: #a12b28;
+      --text-main: #4a2c2b;
+      --text-sub: #997473;
+      --border-color: #f5d3d2;
+      --gradient-start: #d9534f;
+      --gradient-end: #ef8b88;
+    }
+
+    [data-theme="lishen"] {
+      --bg-color: #f0f6fa;
+      --card-bg: #ffffff;
+      --primary-color: #5b9bd5;
+      --primary-light: #e3f0f9;
+      --primary-dark: #376ea0;
+      --text-main: #3b4d5e;
+      --text-sub: #7b8e9e;
+      --border-color: #d8e5f0;
+      --gradient-start: #5b9bd5;
+      --gradient-end: #82b6e5;
+    }
+
+    [data-theme="dark"] {
+      --bg-color: #12131a;
+      --card-bg: #1e202c;
+      --primary-color: #b59beb;
+      --primary-light: #2d2b3d;
+      --primary-dark: #d5c4f7;
+      --text-main: #e8e6f0;
+      --text-sub: #9da0b5;
+      --border-color: #2e3144;
+      --gradient-start: #322b48;
+      --gradient-end: #514275;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      font-family: "Microsoft JhengHei", "微軟正黑體", sans-serif;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    b, strong, .total-amount-display, .all-time-total-display, .history-amount, .item-price-tag, .btn-add, .btn-cloud, .report-select, .cat-percent, .cat-total-amount, .budget-percent {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif !important;
+    }
+
+    body {
+      background-color: var(--bg-color);
+      color: var(--text-main);
+      padding: 16px 12px;
+      display: flex;
+      justify-content: center;
+      align-items: flex-start;
+      min-height: 100vh;
+      transition: background-color 0.3s ease, color 0.3s ease;
+    }
+
+    .app-container {
+      width: 100%;
+      max-width: 520px;
+      margin: 0 auto;
+      transition: max-width 0.3s ease;
+    }
+
+    @media (min-width: 992px) {
+      .app-container { max-width: 900px; }
+      .desktop-two-col {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 20px;
+        align-items: start;
+      }
+    }
+
+    .page-section { display: none; }
+    .page-section.active { display: block; }
+
+    header {
+      position: relative;
+      text-align: center;
+      padding: 10px 0 14px;
+    }
+
+    .user-profile {
+      position: absolute;
+      top: 0;
+      left: 0;
+      display: flex;
+      align-items: center;
+      gap: 4px;
+      background: var(--primary-light);
+      border: 1px solid var(--border-color);
+      padding: 4px 8px;
+      border-radius: 20px;
+      box-shadow: 0 2px 6px rgba(0,0,0,0.03);
+      cursor: pointer;
+    }
+    .user-avatar { font-size: 1rem; flex-shrink: 0; }
+    .user-name {
+      font-size: 0.78rem;
+      font-weight: 700;
+      color: var(--primary-dark);
+      max-width: 75px;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .theme-selector {
+      position: absolute;
+      top: 0;
+      right: 0;
+      display: flex;
+      align-items: center;
+      gap: 2px;
+      background: var(--card-bg);
+      border: 1px solid var(--border-color);
+      padding: 4px 6px;
+      border-radius: 20px;
+      box-shadow: 0 2px 6px rgba(0,0,0,0.03);
+    }
+    .theme-selector label { font-size: 0.72rem; color: var(--text-sub); font-weight: 600; white-space: nowrap; }
+    .theme-select {
+      background: transparent;
+      border: none;
+      font-size: 0.75rem;
+      color: var(--primary-dark);
+      font-weight: 600;
+      outline: none;
+      cursor: pointer;
+      white-space: nowrap;
+    }
+
+    header h1 {
+      font-size: 1.35rem;
+      color: var(--primary-dark);
+      letter-spacing: 0.5px;
+      margin-bottom: 4px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 4px;
+      margin-top: 38px;
+      white-space: nowrap;
+    }
+    @media (min-width: 480px) { header h1 { margin-top: 0; font-size: 1.5rem; } }
+    header p { font-size: 0.82rem; color: var(--text-sub); white-space: nowrap; }
+
+    .cloud-tools {
+      background: var(--card-bg);
+      border: 1px solid var(--border-color);
+      border-radius: 14px;
+      padding: 8px 10px;
+      margin-bottom: 14px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 6px;
+      box-shadow: 0 2px 8px rgba(0,0,0,0.02);
+    }
+    .cloud-status { font-size: 0.75rem; color: var(--text-sub); display: flex; align-items: center; gap: 4px; white-space: nowrap; }
+    .cloud-actions { display: flex; gap: 4px; align-items: center; flex-wrap: nowrap; }
+    .btn-cloud {
+      background: var(--primary-light);
+      color: var(--primary-dark);
+      border: 1px solid var(--border-color);
+      border-radius: 8px;
+      padding: 5px 8px;
+      font-size: 0.72rem;
+      font-weight: 600;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      gap: 2px;
+      white-space: nowrap;
+      flex-shrink: 0;
+    }
+    .btn-info-icon {
+      background: var(--bg-color);
+      color: var(--text-sub);
+      border: 1px solid var(--border-color);
+      border-radius: 50%;
+      width: 22px;
+      height: 22px;
+      font-size: 0.72rem;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+
+    .month-selector-bar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      background: var(--card-bg);
+      border: 1px solid var(--border-color);
+      border-radius: 12px;
+      padding: 8px 12px;
+      margin-bottom: 8px;
+    }
+    .month-btn {
+      background: var(--primary-light);
+      color: var(--primary-dark);
+      border: none;
+      padding: 4px 8px;
+      border-radius: 6px;
+      font-weight: 700;
+      cursor: pointer;
+      white-space: nowrap;
+      font-size: 0.8rem;
+    }
+    .month-display-title {
+      font-size: 0.9rem;
+      font-weight: 700;
+      color: var(--primary-dark);
+      white-space: nowrap;
+    }
+
+    .grand-total-bar {
+      background: var(--primary-light);
+      border: 1px dashed var(--primary-color);
+      border-radius: 10px;
+      padding: 8px 12px;
+      margin-bottom: 12px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 0.8rem;
+      color: var(--primary-dark);
+      white-space: nowrap;
+    }
+    .all-time-total-display {
+      font-weight: 700;
+      font-size: 0.98rem;
+      white-space: nowrap;
+    }
+
+    .total-card {
+      background: linear-gradient(135deg, var(--gradient-start) 0%, var(--gradient-end) 100%);
+      color: #ffffff;
+      border-radius: 18px;
+      padding: 16px 18px;
+      box-shadow: 0 8px 20px rgba(0, 0, 0, 0.08);
+      margin-bottom: 20px;
+      position: relative;
+    }
+    .total-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 6px; gap: 6px; }
+    .total-title { font-size: 0.88rem; opacity: 0.95; white-space: nowrap; }
+    .total-header-actions { display: flex; align-items: center; gap: 6px; }
+
+    .btn-city-inline {
+      background: rgba(255, 255, 255, 0.25);
+      border: 1px solid rgba(255, 255, 255, 0.5);
+      color: #ffffff;
+      padding: 4px 10px;
+      border-radius: 20px;
+      font-size: 0.72rem;
+      font-weight: 600;
+      cursor: pointer;
+      white-space: nowrap;
+      backdrop-filter: blur(4px);
+      transition: background 0.2s;
+    }
+    .btn-city-inline:hover { background: rgba(255, 255, 255, 0.35); }
+
+    .btn-clear-all {
+      background: rgba(255, 255, 255, 0.2);
+      border: 1px solid rgba(255, 255, 255, 0.4);
+      color: #ffffff;
+      padding: 4px 10px;
+      border-radius: 20px;
+      font-size: 0.72rem;
+      cursor: pointer;
+      white-space: nowrap;
+    }
+    .total-amount-display { font-size: 2rem; font-weight: 700; white-space: nowrap; }
+
+    .budget-section { margin-top: 10px; background: rgba(255,255,255,0.15); border-radius: 10px; padding: 8px 10px; }
+    .budget-info { display: flex; justify-content: space-between; font-size: 0.78rem; margin-bottom: 4px; white-space: nowrap; }
+    .budget-progress-bg { background: rgba(255,255,255,0.3); height: 8px; border-radius: 4px; overflow: hidden; }
+    .budget-progress-bar { height: 100%; background: #ffffff; width: 0%; transition: width 0.3s ease, background-color 0.3s ease; }
+    .budget-progress-bar.over { background: var(--danger-color) !important; }
+
+    .section-header-row { display: flex; justify-content: space-between; align-items: center; margin-bottom: 10px; flex-wrap: nowrap; }
+    .section-title {
+      font-size: 0.95rem;
+      color: var(--primary-dark);
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      font-weight: 600;
+      white-space: nowrap;
+    }
+    .section-title::before {
+      content: "";
+      display: inline-block;
+      width: 4px;
+      height: 14px;
+      background-color: var(--primary-color);
+      border-radius: 2px;
+      flex-shrink: 0;
+    }
+
+    .date-picker-wrap {
+      display: flex;
+      align-items: center;
+      gap: 2px;
+      background: var(--card-bg);
+      border: 1px solid var(--border-color);
+      padding: 2px 6px;
+      border-radius: 8px;
+      white-space: nowrap;
+    }
+    .date-picker-wrap label { font-size: 0.72rem; color: var(--text-sub); font-weight: 600; white-space: nowrap; }
+    .date-picker-input {
+      border: none;
+      background: transparent;
+      color: var(--primary-dark);
+      font-size: 0.75rem;
+      font-weight: 600;
+      outline: none;
+      cursor: pointer;
+    }
+
+    .items-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr) !important;
+      gap: 8px;
+      margin-bottom: 20px;
+    }
+    .item-card {
+      background: var(--card-bg);
+      border: 1px solid var(--border-color);
+      border-radius: 12px;
+      padding: 10px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      width: 100%;
+    }
+    .item-card.full-width { grid-column: 1 / -1; }
+    .item-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 6px; }
+    .item-name { font-size: 0.85rem; font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .item-price-tag {
+      font-size: 0.72rem;
+      color: var(--primary-color);
+      background: var(--primary-light);
+      padding: 2px 5px;
+      border-radius: 6px;
+      white-space: nowrap;
+      flex-shrink: 0;
+    }
+    .item-price-edit-input {
+      width: 50px;
+      padding: 1px 4px;
+      font-size: 0.72rem;
+      border: 1px solid var(--primary-color);
+      border-radius: 4px;
+      outline: none;
+      background: #fff;
+      color: var(--primary-dark);
+      font-weight: 700;
+    }
+    .btn-edit-pencil {
+      background: transparent;
+      border: none;
+      cursor: pointer;
+      font-size: 0.9rem;
+      padding: 2px;
+      margin-left: 4px;
+      line-height: 1;
+    }
+    .item-inputs { display: flex; gap: 4px; align-items: center; }
+    .input-field {
+      width: 100%;
+      padding: 6px 8px;
+      border: 1px solid var(--border-color);
+      border-radius: 8px;
+      font-size: 0.82rem;
+      background: var(--bg-color);
+      color: var(--text-main);
+      outline: none;
+    }
+    textarea.input-field { height: 54px; resize: vertical; min-height: 44px; }
+    .btn-add {
+      background-color: var(--primary-light);
+      color: var(--primary-dark);
+      border: 1px solid var(--border-color);
+      border-radius: 8px;
+      padding: 6px 10px;
+      font-size: 0.8rem;
+      font-weight: 600;
+      cursor: pointer;
+      white-space: nowrap;
+      flex-shrink: 0;
+    }
+
+    .hierarchical-card, .history-card {
+      background: var(--card-bg);
+      border: 1px solid var(--border-color);
+      border-radius: 16px;
+      padding: 12px;
+      margin-bottom: 20px;
+    }
+    .tree-list, .history-list { display: flex; flex-direction: column; gap: 8px; }
+    
+    .tree-node { border: 1px solid var(--border-color); border-radius: 10px; overflow: hidden; }
+    .tree-node-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 10px 12px;
+      background: var(--bg-color);
+      cursor: pointer;
+      font-weight: 600;
+      font-size: 0.85rem;
+    }
+    .tree-node-title { display: flex; align-items: center; gap: 6px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .tree-toggle-icon { font-size: 0.72rem; color: var(--primary-color); transition: transform 0.2s ease; flex-shrink: 0; }
+    .tree-node.open .tree-toggle-icon { transform: rotate(90deg); }
+    .tree-children {
+      display: none;
+      padding: 8px 10px 10px 20px;
+      border-top: 1px dashed var(--border-color);
+    }
+    .tree-node.open .tree-children { display: block; }
+    .tree-child-item {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 6px 0;
+      font-size: 0.8rem;
+      border-bottom: 1px dotted var(--border-color);
+    }
+    .tree-child-item > span:first-child {
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      max-width: 65%;
+    }
+
+    .tree-pagination {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding-top: 8px;
+      margin-top: 4px;
+      font-size: 0.72rem;
+      color: var(--text-sub);
+      white-space: nowrap;
+    }
+    .btn-tree-page {
+      background: var(--primary-light);
+      color: var(--primary-dark);
+      border: 1px solid var(--border-color);
+      border-radius: 4px;
+      padding: 2px 6px;
+      font-size: 0.7rem;
+      cursor: pointer;
+      font-weight: 600;
+      white-space: nowrap;
+    }
+    .btn-tree-page:disabled { opacity: 0.4; cursor: not-allowed; }
+
+    .tree-right-info { display: flex; align-items: center; gap: 6px; flex-shrink: 0; }
+    .cat-percent {
+      font-size: 0.72rem;
+      color: var(--text-sub);
+      font-weight: 600;
+      padding: 2px 4px;
+      border-radius: 6px;
+      background: var(--primary-light);
+      white-space: nowrap;
+    }
+    .cat-total-amount {
+      font-weight: 700;
+      color: var(--primary-dark);
+      text-align: right;
+      white-space: nowrap;
+    }
+
+    .pixel-pet-art {
+      width: 48px;
+      height: 48px;
+      image-rendering: pixelated;
+      image-rendering: crisp-edges;
+      border-radius: 8px;
+      background: var(--primary-light);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 2rem;
+      border: 2px solid var(--border-color);
+      box-shadow: 2px 2px 0px rgba(0,0,0,0.1);
+      flex-shrink: 0;
+    }
+    .pet-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(130px, 1fr));
+      gap: 10px;
+      padding: 6px 0;
+    }
+    .pet-card-item {
+      background: var(--bg-color);
+      border: 1px solid var(--border-color);
+      border-radius: 10px;
+      padding: 8px 4px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 3px;
+      text-align: center;
+      position: relative;
+    }
+    .pet-card-item.is-dead {
+      opacity: 0.6;
+      filter: grayscale(80%);
+      background: #e8e8e8;
+    }
+    .btn-tombstone {
+      position: absolute;
+      top: 4px;
+      right: 4px;
+      background: rgba(255, 255, 255, 0.8);
+      border: 1px solid var(--border-color);
+      border-radius: 50%;
+      width: 22px;
+      height: 22px;
+      font-size: 0.72rem;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      transition: all 0.2s ease;
+      z-index: 2;
+    }
+    .btn-tombstone:hover {
+      transform: scale(1.15);
+      background: #ffffff;
+    }
+    .pet-name-wrap {
+      display: flex;
+      align-items: center;
+      gap: 2px;
+    }
+    .pet-name { font-weight: 700; font-size: 0.8rem; color: var(--primary-dark); }
+    .btn-rename {
+      background: transparent;
+      border: none;
+      cursor: pointer;
+      font-size: 0.75rem;
+      opacity: 0.6;
+    }
+    .btn-rename:hover { opacity: 1.0; }
+    .pet-lvl { font-size: 0.72rem; color: var(--accent-gold); font-weight: 700; }
+    .pet-status-tag { font-size: 0.68rem; font-weight: 700; padding: 1px 4px; border-radius: 4px; margin-top: 2px; }
+    .status-happy { background: var(--primary-light); color: var(--primary-dark); }
+    .status-angry { background: var(--danger-light); color: var(--danger-color); }
+    .status-dead { background: #d0d0d0; color: #555555; }
+
+    .pet-actions { display: flex; gap: 2px; margin-top: 4px; width: 100%; justify-content: center; }
+    .btn-pet-action {
+      background: var(--primary-light);
+      border: 1px solid var(--border-color);
+      border-radius: 4px;
+      padding: 2px 4px;
+      font-size: 0.65rem;
+      cursor: pointer;
+      color: var(--primary-dark);
+      font-weight: 600;
+      white-space: nowrap;
+      flex: 1;
+      max-width: 48px;
+    }
+    .btn-pet-action:disabled {
+      opacity: 0.5;
+      cursor: not-allowed;
+    }
+
+    .filter-bar { display: flex; gap: 6px; margin-bottom: 10px; flex-wrap: nowrap; }
+    .pagination-bar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-top: 12px;
+      font-size: 0.78rem;
+      color: var(--text-sub);
+      white-space: nowrap;
+    }
+    .btn-page {
+      background: var(--primary-light);
+      color: var(--primary-dark);
+      border: 1px solid var(--border-color);
+      border-radius: 6px;
+      padding: 4px 8px;
+      cursor: pointer;
+      font-weight: 600;
+      white-space: nowrap;
+    }
+    .btn-page:disabled { opacity: 0.5; cursor: not-allowed; }
+
+    .history-empty { text-align: center; color: var(--text-sub); font-size: 0.82rem; padding: 16px 0; white-space: nowrap; }
+    .history-item {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 8px 10px;
+      background: var(--bg-color);
+      border-radius: 10px;
+      border-left: 3px solid var(--primary-color);
+    }
+    .history-info { display: flex; flex-direction: column; gap: 2px; max-width: 58%; overflow: hidden; }
+    .history-title { font-size: 0.85rem; font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .history-note { font-size: 0.75rem; color: var(--text-sub); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .history-right { display: flex; align-items: center; gap: 4px; flex-shrink: 0; }
+    .history-amount { font-size: 0.88rem; font-weight: 700; color: var(--primary-dark); margin-right: 2px; white-space: nowrap; }
+    
+    .btn-action-sm {
+      border: none;
+      border-radius: 6px;
+      padding: 3px 6px;
+      font-size: 0.72rem;
+      cursor: pointer;
+      white-space: nowrap;
+      flex-shrink: 0;
+    }
+    .btn-edit-single {
+      background: var(--primary-light);
+      color: var(--primary-dark);
+      border: 1px solid var(--border-color);
+    }
+    .btn-delete-single {
+      background: var(--danger-light);
+      color: var(--danger-color);
+    }
+
+    .report-entry-card {
+      background: var(--card-bg);
+      border: 1px solid var(--border-color);
+      border-radius: 16px;
+      padding: 16px;
+      margin-top: 8px;
+      margin-bottom: 20px;
+      text-align: center;
+      box-shadow: 0 4px 12px rgba(0,0,0,0.03);
+    }
+    .report-select-wrapper { position: relative; width: 100%; margin-top: 8px; }
+    .report-select {
+      width: 100%;
+      background: var(--primary-light);
+      color: var(--primary-dark);
+      border: 2px solid var(--border-color);
+      border-radius: 12px;
+      padding: 10px;
+      font-size: 0.88rem;
+      font-weight: 700;
+      cursor: pointer;
+      outline: none;
+      box-shadow: 0 4px 10px rgba(0,0,0,0.03);
+      text-align-last: center;
+      appearance: none;
+      -webkit-appearance: none;
+      white-space: nowrap;
+    }
+    .report-select option { background-color: var(--card-bg); color: var(--text-main); }
+
+    .report-page-card {
+      background: var(--card-bg);
+      border: 1px solid var(--border-color);
+      border-radius: 18px;
+      padding: 18px;
+      margin-top: 14px;
+      box-shadow: 0 4px 16px rgba(0,0,0,0.04);
+    }
+    .btn-back-home {
+      background: var(--primary-light);
+      color: var(--primary-dark);
+      border: 1px solid var(--border-color);
+      padding: 6px 12px;
+      border-radius: 10px;
+      font-weight: 700;
+      font-size: 0.85rem;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      margin-bottom: 14px;
+      white-space: nowrap;
+    }
+
+    .modal-overlay {
+      position: fixed;
+      top: 0; left: 0; width: 100vw; height: 100vh;
+      background: rgba(0, 0, 0, 0.4);
+      backdrop-filter: blur(3px);
+      display: flex; justify-content: center; align-items: center;
+      z-index: 9999; opacity: 0; pointer-events: none;
+      transition: opacity 0.2s ease;
+    }
+    .modal-overlay.active { opacity: 1; pointer-events: auto; }
+    .modal-card {
+      background: var(--card-bg); border-radius: 18px; padding: 20px;
+      width: 90%; max-width: 420px; text-align: center;
+      border: 1px solid var(--border-color);
+      position: relative;
+      box-shadow: 0 10px 30px rgba(0,0,0,0.15);
+      max-height: 90vh;
+      overflow-y: auto;
+    }
+    .modal-title { font-size: 1.05rem; font-weight: 700; color: var(--primary-dark); margin-bottom: 6px; white-space: nowrap; }
+    .modal-msg { font-size: 0.85rem; color: var(--text-main); margin-bottom: 14px; text-align: left; line-height: 1.5; }
+    .modal-actions { display: flex; gap: 8px; justify-content: center; margin-top: 14px; }
+    .btn-modal { flex: 1; padding: 8px; border-radius: 10px; font-size: 0.85rem; font-weight: 600; border: none; cursor: pointer; white-space: nowrap; }
+    .btn-modal-cancel { background: var(--bg-color); color: var(--text-sub); border: 1px solid var(--border-color); }
+    .btn-modal-confirm { background: var(--primary-color); color: #fff; }
+
+    .btn-modal-close {
+      position: absolute;
+      top: 10px;
+      right: 12px;
+      background: transparent;
+      border: none;
+      font-size: 1.1rem;
+      color: var(--text-sub);
+      cursor: pointer;
+    }
+    .update-notice-list {
+      text-align: left;
+      font-size: 0.8rem;
+      color: var(--text-main);
+      background: var(--bg-color);
+      padding: 10px 12px;
+      border-radius: 12px;
+      margin: 10px 0;
+      line-height: 1.5;
+    }
+    .update-notice-list ul { padding-left: 16px; }
+    .update-notice-list li { margin-bottom: 6px; }
+
+    .building-grid { display: flex; flex-direction: column; gap: 10px; margin-top: 10px; text-align: left; }
+    .building-item {
+      background: var(--bg-color);
+      border: 1px solid var(--border-color);
+      border-radius: 12px;
+      padding: 10px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+    .building-info { font-size: 0.82rem; }
+    .building-name { font-weight: 700; color: var(--primary-dark); font-size: 0.88rem; }
+    .building-lvl { font-size: 0.75rem; color: var(--accent-gold); font-weight: 700; }
+
+    .boys-checkbox-group {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      justify-content: center;
+      margin: 10px 0;
+    }
+    .boy-chip {
+      display: flex;
+      align-items: center;
+      gap: 4px;
+      font-size: 0.78rem;
+      background: var(--bg-color);
+      border: 1px solid var(--border-color);
+      padding: 5px 8px;
+      border-radius: 20px;
+      cursor: pointer;
+      white-space: nowrap;
+    }
+
+    .stick-box {
+      font-size: 3.5rem;
+      margin: 15px 0;
+      display: inline-block;
+      transition: transform 0.1s ease-in-out;
+    }
+    .stick-box.shaking {
+      animation: shake 0.5s infinite;
+    }
+    @keyframes shake {
+      0% { transform: translate(0, 0) rotate(0deg); }
+      20% { transform: translate(-5px, -5px) rotate(-10deg); }
+      40% { transform: translate(5px, 5px) rotate(10deg); }
+      60% { transform: translate(-5px, 5px) rotate(-5deg); }
+      80% { transform: translate(5px, -5px) rotate(5deg); }
+      100% { transform: translate(0, 0) rotate(0deg); }
+    }
+    .cool-down-timer {
+      font-size: 1.2rem;
+      font-weight: 700;
+      color: var(--primary-dark);
+      margin: 8px 0;
+    }
+    .draw-result-card {
+      background: var(--primary-light);
+      border: 2px dashed var(--primary-color);
+      border-radius: 12px;
+      padding: 12px;
+      margin: 12px 0;
+      display: none;
+    }
+    .draw-result-luck {
+      font-size: 1.4rem;
+      font-weight: 800;
+      margin-bottom: 4px;
+    }
+    .draw-result-quote {
+      font-size: 0.85rem;
+      color: var(--text-main);
+      line-height: 1.4;
+    }
+
+    .toast {
+      position: fixed; bottom: 30px; left: 50%;
+      transform: translateX(-50%) translateY(50px);
+      background: var(--primary-dark); color: #ffffff;
+      padding: 10px 18px; border-radius: 20px; font-size: 0.82rem; font-weight: 600;
+      opacity: 0; transition: all 0.3s ease; z-index: 10000;
+      pointer-events: none; text-align: center; max-width: 88vw;
+      box-shadow: 0 4px 15px rgba(0,0,0,0.15);
+      white-space: normal;
+      word-break: break-word;
+      line-height: 1.4;
+    }
+    .toast.show { transform: translateX(-50%) translateY(0); opacity: 1; }
+
+    .app-footer {
+      text-align: center;
+      padding: 10px 0 20px;
+      font-size: 0.7rem;
+      color: var(--text-sub);
+      opacity: 0.8;
+      letter-spacing: 0.5px;
+      white-space: nowrap;
+    }
+
+    .export-btn-group {
+      display: flex;
+      gap: 4px;
+      flex-shrink: 0;
+    }
+
+    .report-modal-card {
+      background: var(--card-bg);
+      border-radius: 18px;
+      padding: 20px;
+      width: 95%;
+      max-width: 500px;
+      text-align: center;
+      border: 1px solid var(--border-color);
+      position: relative;
+      box-shadow: 0 10px 30px rgba(0,0,0,0.15);
+      max-height: 90vh;
+      overflow-y: auto;
+    }
+    .report-preview-container {
+      background: linear-gradient(135deg, var(--bg-color) 0%, var(--primary-light) 100%);
+      border: 2px solid var(--primary-color);
+      border-radius: 16px;
+      padding: 20px;
+      margin: 15px 0;
+      text-align: left;
+      box-shadow: 0 4px 15px rgba(0,0,0,0.05);
+    }
+    .report-card-header {
+      border-bottom: 2px dashed var(--border-color);
+      padding-bottom: 12px;
+      margin-bottom: 12px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+    .report-card-title {
+      font-size: 1.1rem;
+      font-weight: 800;
+      color: var(--primary-dark);
+    }
+    .report-card-subtitle {
+      font-size: 0.75rem;
+      color: var(--text-sub);
+    }
+    .report-card-body {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+    .report-card-stat {
+      background: var(--card-bg);
+      border-radius: 10px;
+      padding: 10px;
+      border: 1px solid var(--border-color);
+    }
+    .report-stat-label {
+      font-size: 0.75rem;
+      color: var(--text-sub);
+      margin-bottom: 2px;
+    }
+    .report-stat-value {
+      font-size: 1.3rem;
+      font-weight: 800;
+      color: var(--primary-color);
+    }
+    .report-cat-list {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      margin-top: 6px;
+    }
+    .report-cat-item {
+      display: flex;
+      justify-content: space-between;
+      font-size: 0.8rem;
+      padding: 4px 0;
+      border-bottom: 1px dotted var(--border-color);
+    }
+    .report-quote-box {
+      background: var(--primary-light);
+      border-left: 4px solid var(--primary-color);
+      padding: 8px 12px;
+      border-radius: 4px;
+      margin-top: 10px;
+      font-size: 0.8rem;
+      color: var(--primary-dark);
+      font-style: italic;
+    }
+  </style>
+</head>
+<body>
+
+  <div class="app-container">
+    <header>
+      <div class="user-profile" onclick="openProfileModal()">
+        <span class="user-avatar" id="avatar-display">🌸</span>
+        <span class="user-name" id="username-display">獵人小姐</span>
+      </div>
+
+      <div class="theme-selector">
+        <label for="theme-select">🎨 主題:</label>
+        <select id="theme-select" class="theme-select" onchange="changeTheme(this.value)">
+          <option value="default">極光紫</option>
+          <option value="lishen">滄海藍</option>
+          <option value="qiyu">緋櫻粉</option>
+          <option value="qinche">熾夜紅</option>
+          <option value="xiayizhou">暖陽橙</option>
+          <option value="green">淺草綠</option>
+          <option value="dark">星空黑</option>
+        </select>
+      </div>
+
+      <h1>✨ 戀與深空專屬記帳 ✨</h1>
+      <p>輕鬆記錄每一筆深空投入</p>
+    </header>
+
+    <div class="cloud-tools">
+      <div class="cloud-status">
+        <span id="cloud-status-text">💾 本地儲存備份</span>
+      </div>
+      <div class="cloud-actions">
+        <button type="button" class="btn-cloud" onclick="openDownloadModal()">☁️ 備份至雲端</button>
+        <button type="button" class="btn-cloud" onclick="importFromFile()">📥 從雲端載入</button>
+        <button type="button" class="btn-info-icon" title="檔案說明" onclick="openCloudInfoModal()">ℹ️</button>
+      </div>
+    </div>
+    
+    <input type="file" id="file-input" accept=".json" style="display: none;" onchange="handleFileSelect(event)">
+
+    <!-- 主頁面 -->
+    <div id="page-home" class="page-section active">
+      
+      <div class="month-selector-bar">
+        <button type="button" class="month-btn" onclick="changeMonth(-1)">◀ 上個月</button>
+        <div class="month-display-title" id="current-month-display">2026 年 08 月</div>
+        <button type="button" class="month-btn" onclick="changeMonth(1)">下個月 ▶</button>
+      </div>
+
+      <div class="grand-total-bar">
+        <span>🌐 全期間所有記錄總金額：</span>
+        <span class="all-time-total-display" id="grand-total-amount">$0</span>
+      </div>
+
+      <!-- 累積總金額卡片 -->
+      <div class="total-card">
+        <div class="total-header">
+          <span class="total-title"><span id="card-month-title">本月</span>累積總支出</span>
+          <div class="total-header-actions">
+            <button type="button" class="btn-city-inline" onclick="navigateToPetPage()">🏙️ 養成城市寵物</button>
+            <button type="button" class="btn-clear-all" onclick="confirmClearAll()">一鍵清空</button>
+          </div>
+        </div>
+        <div class="total-amount-display" id="total-amount">$0</div>
+
+        <div class="budget-section">
+          <div class="budget-info">
+            <span>本月預算: $<span id="budget-target-display">3,000</span> <a href="javascript:void(0)" onclick="setBudgetPrompt()" style="color:#fff; opacity:0.8; margin-left:4px; font-size:0.75rem;">(修改)</a></span>
+            <span class="budget-percent" id="budget-percent-text">0%</span>
+          </div>
+          <div class="budget-progress-bg">
+            <div class="budget-progress-bar" id="budget-progress-bar"></div>
+          </div>
+        </div>
+      </div>
+
+      <div class="desktop-two-col">
+        <div>
+          <div class="section-header-row">
+            <div class="section-title">
+              新增消費紀錄
+              <button type="button" class="btn-edit-pencil" title="一鍵更改項目價格" onclick="toggleBatchPriceEdit()">✏️</button>
+            </div>
+            <div class="date-picker-wrap">
+              <label for="record-date-picker">📅 日期:</label>
+              <input type="date" id="record-date-picker" class="date-picker-input">
+            </div>
+          </div>
+
+          <div class="items-grid" id="items-grid-container">
+            <!-- 各項目卡片由內建預設與自訂價格資料動態渲染 -->
+          </div>
+        </div>
+
+        <div>
+          <div class="section-title" id="hierarchical-title-sec" style="margin-bottom: 10px;">階層式統計明細 (點擊展開)</div>
+          <div class="hierarchical-card">
+            <div class="tree-list" id="tree-container"></div>
+          </div>
+
+          <div class="section-title" style="margin-bottom: 10px;">消費歷史紀錄</div>
+          <div class="history-card">
+            <div class="filter-bar">
+              <input type="text" id="search-input" class="input-field" placeholder="🔍 搜尋備註/名稱..." style="flex:1;" oninput="onFilterChange()">
+              <select id="category-filter" class="input-field" style="width:95px; flex-shrink:0;" onchange="onFilterChange()">
+                <option value="ALL">全部分類</option>
+              </select>
+            </div>
+
+            <div class="history-list" id="history-container">
+              <div class="history-empty">尚無消費紀錄</div>
+            </div>
+
+            <div class="pagination-bar">
+              <button type="button" class="btn-page" id="btn-prev-page" onclick="changePage(-1)">上一頁</button>
+              <span id="page-info">第 1 / 1 頁</span>
+              <button type="button" class="btn-page" id="btn-next-page" onclick="changePage(1)">下一頁</button>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="section-header-row" style="margin-top: 8px;">
+        <div class="section-title">支出趨勢分析</div>
+        <div class="export-btn-group">
+          <button type="button" class="btn-cloud" onclick="generateShareImage(false)" style="background: var(--card-bg);">🖼️ 當月戰報</button>
+          <button type="button" class="btn-cloud" onclick="generateShareImage(true)" style="background: var(--card-bg);">🌐 全期間總和</button>
+        </div>
+      </div>
+
+      <div class="report-entry-card">
+        <p style="font-size: 0.82rem; color: var(--text-sub); margin-bottom: 6px; white-space: nowrap;">請選擇欲檢視的支出趨勢區間：</p>
+        <div class="report-select-wrapper">
+          <select id="report-range-select" class="report-select" onchange="navigateToReport(this.value)">
+            <option value="" disabled selected>📊 選擇分析報表區間 ▼</option>
+            <option value="7">近 7 天支出趨勢圖</option>
+            <option value="30">近 1 個月支出趨勢圖</option>
+            <option value="180">近 6 個月支出趨勢圖</option>
+            <option value="365">近 1 年支出趨勢圖</option>
+            <option value="ALL">全部歷史紀錄趨勢圖</option>
+          </select>
+        </div>
+      </div>
+
+      <footer class="app-footer">
+        製作者：@maixh_016
+      </footer>
+    </div>
+
+    <!-- 報表分頁面 -->
+    <div id="page-report" class="page-section">
+      <button type="button" class="btn-back-home" onclick="navigateToHome()">⬅️ 返回主頁</button>
+      
+      <div class="report-page-card">
+        <div class="section-title" id="report-page-title" style="font-size: 1.1rem; margin-bottom: 14px;">📊 支出趨勢分析</div>
+        
+        <div style="display: flex; gap: 4px; margin-bottom: 14px; flex-wrap: nowrap; overflow-x: auto;">
+          <button type="button" class="btn-cloud" onclick="renderReportChart(7)">近 7 天</button>
+          <button type="button" class="btn-cloud" onclick="renderReportChart(30)">近 1 個月</button>
+          <button type="button" class="btn-cloud" onclick="renderReportChart(180)">近 6 個月</button>
+          <button type="button" class="btn-cloud" onclick="renderReportChart(365)">近 1 年</button>
+          <button type="button" class="btn-cloud" onclick="renderReportChart('ALL')">全部紀錄</button>
+        </div>
+
+        <div style="position: relative; height: 300px; width: 100%;">
+          <canvas id="trendChart"></canvas>
+        </div>
+      </div>
+    </div>
+
+    <!-- 養成城市寵物獨立分頁面 -->
+    <div id="page-pet-city" class="page-section">
+      <button type="button" class="btn-back-home" onclick="navigateToHome()">⬅️ 返回主頁</button>
+      
+      <div class="report-page-card">
+        <div class="section-title" style="font-size: 1.1rem; margin-bottom: 6px;">🏙️ 養成城市寵物系統</div>
+        <p style="font-size: 0.8rem; color: var(--text-sub); margin-bottom: 12px;">每紀錄 150 元消費即可獲得 1 個寵物幣！每 2 幣可餵食一次，撫摸需 1 幣🪙</p>
+
+        <div style="background: var(--primary-light); border: 1px dashed var(--primary-color); border-radius: 12px; padding: 12px; margin-bottom: 16px; display: flex; justify-content: space-between; align-items: center;">
+          <span style="font-weight: 700; color: var(--primary-dark); font-size: 0.9rem;">🪙 目前持有寵物幣：</span>
+          <span id="pet-coin-display" style="font-size: 1.2rem; font-weight: 800; color: var(--accent-gold);">0 幣</span>
+        </div>
+
+        <div class="section-title" style="margin-bottom: 8px;">🐾 馬賽克像素寵物</div>
+        <div class="pet-grid" id="pet-grid-page-container"></div>
+
+        <div class="section-title" style="margin-top: 18px; margin-bottom: 8px;">🏰 臨空市建設地產概況</div>
+        <div class="building-grid" id="building-grid-page-container"></div>
+      </div>
+    </div>
+
+  </div>
+
+  <!-- 下載位置選擇 Modal -->
+  <div class="modal-overlay" id="download-target-modal">
+    <div class="modal-card">
+      <button type="button" class="btn-modal-close" onclick="closeDownloadModal()">✕</button>
+      <div class="modal-title">☁️ 選擇下載儲存位置</div>
+      <p style="font-size:0.82rem; color:var(--text-sub); margin:10px 0 16px;">請選擇您希望將記帳備份檔案儲存至何處：</p>
+      
+      <div style="display:flex; flex-direction:column; gap:10px;">
+        <button type="button" class="btn-modal btn-modal-confirm" onclick="executeDownload('phone')">📱 下載至手機 / 本地檔案</button>
+        <button type="button" class="btn-modal btn-modal-cancel" style="background:var(--primary-light); color:var(--primary-dark); border:1px solid var(--primary-color);" onclick="executeDownload('cloud')">☁️ 儲存至雲端硬碟 (Google Drive / iCloud)</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- 戰報彈窗 Modal -->
+  <div class="modal-overlay" id="report-modal">
+    <div class="report-modal-card">
+      <button type="button" class="btn-modal-close" onclick="closeReportModal()">✕</button>
+      <div class="modal-title" id="report-modal-header-title">✨ 深空專屬戰報 ✨</div>
+      
+      <div class="report-preview-container" id="report-preview-card">
+        <div class="report-card-header">
+          <div>
+            <div class="report-card-title" id="report-card-range">2026年08月 戰報</div>
+            <div class="report-card-subtitle" id="report-card-user">獵人小姐 的投入紀錄</div>
+          </div>
+          <div style="font-size: 1.5rem;">🌌</div>
+        </div>
+        <div class="report-card-body">
+          <div class="report-card-stat">
+            <div class="report-stat-label">累積投入總金額</div>
+            <div class="report-stat-value" id="report-card-amount">$0</div>
+          </div>
+          
+          <div style="font-size: 0.85rem; font-weight: 700; color: var(--primary-dark); margin-top: 4px;">📊 支出分類明細 (TOP 7)</div>
+          <div class="report-cat-list" id="report-card-cats"></div>
+
+          <div class="report-quote-box" id="report-card-quote">
+            💬 男主陪伴語錄...
+          </div>
+        </div>
+      </div>
+
+      <div class="modal-actions">
+        <button type="button" class="btn-modal btn-modal-confirm" onclick="closeReportModal()">太棒了！</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- 臨空市建設地產 Modal -->
+  <div class="modal-overlay" id="city-modal">
+    <div class="modal-card">
+      <button type="button" class="btn-modal-close" onclick="closeCityModal()">✕</button>
+      <div class="modal-title">🏙️ 臨空市建設地產養成系統</div>
+      <p style="font-size:0.78rem; color:var(--text-sub); margin-top:4px;">你的每一筆投入，都在繁榮整座臨空市！</p>
+      
+      <div class="building-grid" id="building-grid-container"></div>
+
+      <div class="modal-actions">
+        <button type="button" class="btn-modal btn-modal-confirm" onclick="closeCityModal()">太棒了！</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- 「冷靜 3 秒」籤筒決策 Modal -->
+  <div class="modal-overlay" id="cool-down-modal">
+    <div class="modal-card">
+      <div class="modal-title">🛑 課金警告：單筆超過 $3,000！</div>
+      <p style="font-size:0.8rem; color:var(--text-sub); margin-top:4px;">給自己 3 秒冷靜一下，請男主為你搖籤決策吧！</p>
+      
+      <div class="stick-box" id="stick-box-anim">🎍</div>
+      
+      <div class="cool-down-timer" id="timer-text">冷靜倒數：3 秒</div>
+
+      <div class="draw-result-card" id="draw-result-card">
+        <div class="draw-result-luck" id="result-luck">大吉</div>
+        <div class="draw-result-quote" id="result-quote">語錄載入中...</div>
+      </div>
+
+      <div class="modal-actions" id="cool-modal-actions">
+        <button type="button" class="btn-modal btn-modal-cancel" id="btn-cancel-cool" onclick="closeCoolDownModal(false)">清醒了，取消課金</button>
+        <button type="button" class="btn-modal btn-modal-confirm" id="btn-start-draw" disabled onclick="startDrawStick()">請先冷靜 3 秒... (3)</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- 更新通知彈窗 -->
+  <div class="modal-overlay" id="update-notice-modal">
+    <div class="modal-card">
+      <button type="button" class="btn-modal-close" onclick="closeUpdateNotice()">✕</button>
+      <div class="modal-title">📢 系統升級與更新通知</div>
+      <div class="update-notice-list">
+        <p style="font-weight:700; color:var(--primary-dark); margin-bottom:6px;">✨ 最新版本升級亮點：</p>
+        <ul>
+          <li><strong>☁️ 雲端下載穩定性全面修復</strong>：解決按下載無反應問題，並新增「下載至手機/雲端」之儲存選單！</li>
+          <li><strong>🐾 寵物六種情緒隨機變化</strong>：新增「開心、難過、生氣、肚子餓、睏倦、興奮」六種情緒，連摸 10 次不餵食將觸發持續肚子餓狀態！</li>
+          <li><strong>🎨 寵物互動按鈕視覺優化</strong>：將餵食與撫摸格子縮小，排版更加精緻好看不溢出！</li>
+          <li><strong>🪙 每紀錄 150 元獲取 1 寵物幣</strong>：維持記錄獲得寵物幣機制，輕鬆累積培育資源！</li>
+        </ul>
+      </div>
+      <div class="modal-actions">
+        <button type="button" class="btn-modal btn-modal-confirm" onclick="closeUpdateNotice()">我知道了！</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="modal-overlay" id="cloud-info-modal">
+    <div class="modal-card">
+      <button type="button" class="btn-modal-close" onclick="closeCloudInfoModal()">✕</button>
+      <div class="modal-title">☁️ 備份與儲存說明</div>
+      <div class="update-notice-list">
+        <p style="font-weight:700; color:var(--primary-dark); margin-bottom:6px;">📲 下載後的檔案存放在哪裡？</p>
+        <ul>
+          <li><strong>iPhone / iPad</strong>：存於內建的<strong>「檔案」App ➔「下載項目」</strong>資料夾。</li>
+          <li><strong>Android 手機</strong>：存於<strong>「檔案」 App ➔「Download」</strong>資料夾。</li>
+          <li><strong>電腦版</strong>：存於瀏覽器預設的<strong>「下載 (Downloads)」</strong>目錄。</li>
+        </ul>
+      </div>
+      <div class="modal-actions">
+        <button type="button" class="btn-modal btn-modal-confirm" onclick="closeCloudInfoModal()">了解！</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="modal-overlay" id="profile-modal">
+    <div class="modal-card">
+      <div class="modal-title">修改個人資料與語錄</div>
+      <div style="margin-top: 10px; text-align: left; font-size: 0.82rem;">
+        <label style="color:var(--text-sub);">暱稱：</label>
+        <input type="text" id="modal-username-input" class="input-field" style="margin-top: 4px; margin-bottom: 8px;">
+        
+        <label style="color:var(--text-sub);">頭像 Emoji：</label>
+        <input type="text" id="modal-avatar-input" class="input-field" style="margin-top: 4px; margin-bottom: 10px;">
+
+        <label style="color:var(--text-sub);">選擇專屬吐槽男主 (可多選):</label>
+        <div class="boys-checkbox-group">
+          <label class="boy-chip"><input type="checkbox" name="boy-select" value="沈星回"> 沈星回</label>
+          <label class="boy-chip"><input type="checkbox" name="boy-select" value="黎深"> 黎深</label>
+          <label class="boy-chip"><input type="checkbox" name="boy-select" value="祁煜"> 祁煜</label>
+          <label class="boy-chip"><input type="checkbox" name="boy-select" value="秦徹"> 秦徹</label>
+          <label class="boy-chip"><input type="checkbox" name="boy-select" value="夏以晝"> 夏以晝</label>
+        </div>
+      </div>
+      <div class="modal-actions">
+        <button type="button" class="btn-modal btn-modal-cancel" onclick="closeProfileModal()">取消</button>
+        <button type="button" class="btn-modal btn-modal-confirm" onclick="saveProfileModal()">儲存設定</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- 編輯紀錄 Modal -->
+  <div class="modal-overlay" id="edit-record-modal">
+    <div class="modal-card">
+      <button type="button" class="btn-modal-close" onclick="closeEditModal()">✕</button>
+      <div class="modal-title">✏️ 編輯消費紀錄</div>
+      <div style="margin-top: 10px; text-align: left; font-size: 0.82rem;">
+        <input type="hidden" id="edit-record-id">
+        
+        <label style="color:var(--text-sub);">分類：</label>
+        <select id="edit-category-select" class="input-field" style="margin-top: 4px; margin-bottom: 8px;"></select>
+
+        <label style="color:var(--text-sub);">金額 ($)：</label>
+        <input type="number" id="edit-amount-input" class="input-field" min="1" style="margin-top: 4px; margin-bottom: 8px;">
+
+        <label style="color:var(--text-sub);">紀錄日期：</label>
+        <input type="date" id="edit-date-input" class="input-field" style="margin-top: 4px; margin-bottom: 8px;">
+
+        <label style="color:var(--text-sub);">備註：</label>
+        <textarea id="edit-note-input" class="input-field" style="margin-top: 4px; height: 50px;"></textarea>
+      </div>
+      <div class="modal-actions">
+        <button type="button" class="btn-modal btn-modal-cancel" onclick="closeEditModal()">取消</button>
+        <button type="button" class="btn-modal btn-modal-confirm" onclick="saveEditRecord()">儲存修改</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="modal-overlay" id="custom-modal">
+    <div class="modal-card">
+      <div class="modal-title" id="modal-title">提示</div>
+      <div class="modal-msg" id="modal-msg">內容訊息</div>
+      <div class="modal-actions">
+        <button type="button" class="btn-modal btn-modal-cancel" onclick="closeModal()">取消</button>
+        <button type="button" class="btn-modal btn-modal-confirm" id="modal-confirm-btn">確定</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="toast" id="toast"></div>
+
+  <script>
+    const categories = [
+      '月卡', '週卡', '320元密約', '490元密約', '15元禮包', 
+      '30元禮包', '150元禮包', '290元禮包', '禮包', '150元活動密約', '衣服', '鑽石', '其他'
+    ];
+
+    const defaultItemConfigs = [
+      { id: 'monthly', baseCategory: '月卡', defaultPrice: 150, isCustom: false, suffix: '' },
+      { id: 'weekly', baseCategory: '週卡', defaultPrice: null, isCustom: true, suffix: '' },
+      { id: 'pledge320', baseCategory: '320元密約', defaultPrice: 320, isCustom: false, suffix: '密約' },
+      { id: 'pledge490', baseCategory: '490元密約', defaultPrice: 490, isCustom: false, suffix: '密約' },
+      { id: 'pack15', baseCategory: '15元禮包', defaultPrice: 15, isCustom: false, suffix: '禮包' },
+      { id: 'pack30', baseCategory: '30元禮包', defaultPrice: 30, isCustom: false, suffix: '禮包' },
+      { id: 'pack150', baseCategory: '150元禮包', defaultPrice: 150, isCustom: false, suffix: '禮包' },
+      { id: 'pack290', baseCategory: '290元禮包', defaultPrice: 290, isCustom: false, suffix: '禮包' },
+      { id: 'pack320', baseCategory: '320元禮包', defaultPrice: 320, isCustom: false, suffix: '禮包' },
+      { id: 'pack390', baseCategory: '390元禮包', defaultPrice: 390, isCustom: false, suffix: '禮包' },
+      { id: 'general-pack', baseCategory: '禮包', defaultPrice: null, isCustom: true, suffix: '' },
+      { id: 'event150', baseCategory: '150元活動密約', defaultPrice: 150, isCustom: false, suffix: '活動密約' },
+      { id: 'clothes', baseCategory: '衣服', defaultPrice: null, isCustom: true, suffix: '' },
+      { id: 'diamond', baseCategory: '鑽石', defaultPrice: null, isCustom: true, suffix: '' }
+    ];
+
+    let customPrices = JSON.parse(localStorage.getItem('deepspace_custom_prices') || '{}');
+    let isBatchEditing = false;
+
+    function saveCustomPrices() {
+      localStorage.setItem('deepspace_custom_prices', JSON.stringify(customPrices));
+    }
+
+    function getItemPrice(config) {
+      if (customPrices[config.id] !== undefined) {
+        return customPrices[config.id];
+      }
+      return config.defaultPrice;
+    }
+
+    function getItemDisplayName(config) {
+      if (config.isCustom) {
+        return config.baseCategory;
+      }
+      const price = getItemPrice(config);
+      if (price === null) {
+        return config.baseCategory;
+      }
+      if (config.suffix) {
+        return `${price}元${config.suffix}`;
+      }
+      return config.baseCategory;
+    }
+
+    function renderItemCards() {
+      const container = document.getElementById('items-grid-container');
+      if (!container) return;
+
+      let html = '';
+      defaultItemConfigs.forEach(config => {
+        const price = getItemPrice(config);
+        const displayName = getItemDisplayName(config);
+        const priceTagText = (price !== null && !config.isCustom) ? `$${price}` : '自訂';
+
+        html += `
+          <div class="item-card">
+            <div class="item-header">
+              <span class="item-name" id="name-display-${config.id}">${displayName}</span>
+              <span class="item-price-tag" id="tag-${config.id}">
+                ${isBatchEditing && !config.isCustom ? 
+                  `<input type="number" class="item-price-edit-input" id="edit-price-${config.id}" value="${price !== null ? price : ''}" placeholder="自訂" min="1" onchange="updateSingleItemPrice('${config.id}', this.value)">` : 
+                  priceTagText}
+              </span>
+            </div>
+            <div class="item-inputs">
+              ${price !== null && !config.isCustom ? `
+                <input type="number" id="input-${config.id}" class="input-field" placeholder="數量" min="1" value="1">
+                <button type="button" class="btn-add" onclick="addFixedItemByConfig('${config.id}')">加入</button>
+              ` : `
+                <input type="number" id="input-${config.id}" class="input-field" placeholder="金額" min="1">
+                <button type="button" class="btn-add" onclick="addCustomItemByConfig('${config.id}')">加入</button>
+              `}
+            </div>
+          </div>
+        `;
+      });
+
+      html += `
+        <div class="item-card full-width">
+          <div class="item-header">
+            <span class="item-name">其他</span>
+            <span class="item-price-tag">自訂金額與備註</span>
+          </div>
+          <div class="item-inputs" style="flex-direction: column; gap: 6px;">
+            <div style="display: flex; gap: 6px; width: 100%; align-items: flex-start;">
+              <input type="number" id="input-other-price" class="input-field" placeholder="金額" min="1" style="width: 90px;">
+              <textarea id="input-other-note" class="input-field" placeholder="備註內容..." style="flex: 1;"></textarea>
+              <button type="button" class="btn-add" onclick="addOtherItem()" style="height: 54px;">加入</button>
+            </div>
+          </div>
+        </div>
+      `;
+
+      container.innerHTML = html;
+    }
+
+    function toggleBatchPriceEdit() {
+      isBatchEditing = !isBatchEditing;
+      renderItemCards();
+      if (isBatchEditing) {
+        showToast("已開啟全部項目價格一次性更改模式 ✏️");
+      } else {
+        showToast("已儲存項目價格設定 ✨");
+      }
+    }
+
+    function updateSingleItemPrice(configId, newVal) {
+      const config = defaultItemConfigs.find(c => c.id === configId);
+      if (!config) return;
+
+      const numVal = parseInt(newVal);
+      if (!isNaN(numVal) && numVal > 0) {
+        customPrices[configId] = numVal;
+      } else {
+        delete customPrices[configId];
+      }
+      saveCustomPrices();
+    }
+
+    function addFixedItemByConfig(configId) {
+      const config = defaultItemConfigs.find(c => c.id === configId);
+      if (!config) return;
+
+      const price = getItemPrice(config);
+      const categoryName = getItemDisplayName(config);
+      const qtyInput = document.getElementById(`input-${configId}`);
+      const qty = parseInt(qtyInput ? qtyInput.value : '1');
+
+      if (!qty || qty <= 0) {
+        showToast("請輸入有效的數量！");
+        return;
+      }
+
+      const totalAmount = (price || 0) * qty;
+      const note = qty > 1 ? `${qty}份` : '';
+      processAddRecord(categoryName, totalAmount, note);
+      if (qtyInput) qtyInput.value = 1;
+    }
+
+    function addCustomItemByConfig(configId) {
+      const config = defaultItemConfigs.find(c => c.id === configId);
+      if (!config) return;
+
+      const categoryName = getItemDisplayName(config);
+      const priceInput = document.getElementById(`input-${configId}`);
+      const amount = parseInt(priceInput ? priceInput.value : '0');
+
+      if (!amount || amount <= 0) {
+        showToast("請輸入有效的金額！");
+        return;
+      }
+
+      if (!config.isCustom && customPrices[configId] !== amount) {
+        customPrices[configId] = amount;
+        saveCustomPrices();
+      }
+
+      processAddRecord(categoryName, amount, '');
+      if (priceInput) priceInput.value = '';
+    }
+
+    function addOtherItem() {
+      const priceInput = document.getElementById('input-other-price');
+      const noteInput = document.getElementById('input-other-note');
+      const amount = parseInt(priceInput ? priceInput.value : '0');
+      const note = noteInput ? noteInput.value.trim() : '';
+
+      if (!amount || amount <= 0) {
+        showToast("請輸入有效的金額！");
+        return;
+      }
+
+      processAddRecord('其他', amount, note);
+      if (priceInput) priceInput.value = '';
+      if (noteInput) noteInput.value = '';
+    }
+
+    const cityBuildings = [
+      { id: 'b1', name: '🏢 獵人協會分會', baseCost: 500, scale: 1.5 },
+      { id: 'b2', name: '🔬 深空研究中心', baseCost: 1500, scale: 1.8 },
+      { id: 'b3', name: '🛍️ 臨空繁華商業街', baseCost: 3000, scale: 2.0 },
+      { id: 'b4', name: '🏰 獵人專屬豪華別墅', baseCost: 6000, scale: 2.5 }
+    ];
+
+    const moodList = ['開心', '難過', '生氣', '肚子餓', '睏倦', '興奮'];
+
+    let pixelPets = JSON.parse(localStorage.getItem('deepspace_pets') || JSON.stringify([
+      { id: 'p1', name: '軟綿兔子', customName: '', icon: '🐇', exp: 0, level: 1, mood: '開心', patCount: 0, isDead: false },
+      { id: 'p2', name: '冰霜雪人', customName: '', icon: '☃️', exp: 0, level: 1, mood: '開心', patCount: 0, isDead: false },
+      { id: 'p3', name: '氣鼓鼓河豚', customName: '', icon: '🐡', exp: 0, level: 1, mood: '開心', patCount: 0, isDead: false },
+      { id: 'p4', name: '夜空烏鴉', customName: '', icon: '🐦‍⬛', exp: 0, level: 1, mood: '開心', patCount: 0, isDead: false },
+      { id: 'p5', name: '敏捷豹子', customName: '', icon: '🐆', exp: 0, level: 1, mood: '開心', patCount: 0, isDead: false },
+      { id: 'p7', name: '孤傲狼狼', customName: '', icon: '🐺', exp: 0, level: 1, mood: '開心', patCount: 0, isDead: false }
+    ]));
+
+    pixelPets = pixelPets.filter(p => p.id !== 'p6' && p.name !== '忠誠小狗');
+
+    function savePets() {
+      localStorage.setItem('deepspace_pets', JSON.stringify(pixelPets));
+    }
+
+    function togglePetDead(petId) {
+      const pet = pixelPets.find(p => p.id === petId);
+      if (!pet) return;
+      const petDisplayName = pet.customName || pet.name;
+
+      if (!pet.isDead) {
+        showConfirmModal(
+          '🪦 設定為紀念狀態',
+          `確定要將「${petDisplayName}」送往星空紀念（設為墓碑狀態）嗎？`,
+          function() {
+            pet.isDead = true;
+            savePets();
+            updateUI();
+            showToast(`已將 ${petDisplayName} 設為紀念狀態 🪦`);
+          }
+        );
+      } else {
+        pet.isDead = false;
+        savePets();
+        updateUI();
+        showToast(`✨ ${petDisplayName} 已復活恢復活力！`);
+      }
+    }
+
+    let petCoinsSpent = parseInt(localStorage.getItem('deepspace_pet_coins_spent') || '0');
+
+    function getPetCoinsInfo() {
+      const grandTotalSum = records.reduce((sum, item) => sum + item.amount, 0);
+      const totalEarnedCoins = Math.floor(grandTotalSum / 150);
+      const availableCoins = Math.max(0, totalEarnedCoins - petCoinsSpent);
+      return { totalEarnedCoins, availableCoins };
+    }
+
+    function renamePet(petId) {
+      const pet = pixelPets.find(p => p.id === petId);
+      if (!pet) return;
+      const currentDisplayName = pet.customName || pet.name;
+      const newName = prompt(`請輸入 ${currentDisplayName} 的新名字：`, currentDisplayName);
+      if (newName !== null) {
+        const trimmed = newName.trim();
+        pet.customName = trimmed ? trimmed : pet.name;
+        savePets();
+        updateUI();
+        showToast(`已成功將小動物改名為「${pet.customName}」！✨`);
+      }
+    }
+
+    function getRandomMood() {
+      return moodList[Math.floor(Math.random() * moodList.length)];
+    }
+
+    function interactPet(petId, type) {
+      const pet = pixelPets.find(p => p.id === petId);
+      if (!pet) return;
+      if (pet.isDead) {
+        showToast("這隻小動物目前為墓碑狀態，無法進行互動喔 🪦");
+        return;
+      }
+      const petDisplayName = pet.customName || pet.name;
+
+      if (type === 'feed') {
+        const { availableCoins } = getPetCoinsInfo();
+        if (availableCoins < 2) {
+          showToast(`寵物幣不足！餵食一次需要 2 個寵物幣喔（每滿 150 元可獲 1 幣）。🪙`);
+          return;
+        }
+
+        petCoinsSpent += 2;
+        localStorage.setItem('deepspace_pet_coins_spent', petCoinsSpent.toString());
+
+        const gainExp = Math.floor(Math.random() * 8) + 5;
+        pet.exp += gainExp;
+        pet.patCount = 0; // 重置未餵食撫摸計數
+        pet.mood = getRandomMood();
+
+        showToast(`餵食了 ${petDisplayName}（消耗 2 寵物幣），好感度 +${gainExp}！心情變得「${pet.mood}」🍎`);
+      } else if (type === 'pat') {
+        const { availableCoins } = getPetCoinsInfo();
+        if (availableCoins < 1) {
+          showToast(`寵物幣不足！撫摸一次需要 1 個寵物幣喔（每滿 150 元可獲 1 幣）。🪙`);
+          return;
+        }
+
+        petCoinsSpent += 1;
+        localStorage.setItem('deepspace_pet_coins_spent', petCoinsSpent.toString());
+
+        const gainExp = Math.floor(Math.random() * 3) + 1;
+        pet.exp += gainExp;
+        pet.patCount = (pet.patCount || 0) + 1;
+
+        if (pet.patCount >= 10) {
+          pet.mood = '肚子餓';
+          showToast(`摸了摸 ${petDisplayName}（消耗 1 寵物幣）！但連續撫摸 10 次沒餵食，牠現在一直「肚子餓」啦！🥣`);
+        } else {
+          pet.mood = getRandomMood();
+          showToast(`摸了摸 ${petDisplayName}（消耗 1 寵物幣）！好感度 +${gainExp}，心情變成「${pet.mood}」🐾`);
+        }
+      }
+
+      const newLevel = Math.floor(pet.exp / 100) + 1;
+      if (newLevel > pet.level) {
+        pet.level = newLevel;
+        showToast(`🎉 ${petDisplayName} 升到了 Level ${pet.level}！`);
+      }
+      savePets();
+      updateUI();
+    }
+
+    const boyFortuneQuotes = {
+      "沈星回": {
+        "大吉": [
+          "沈星回：『如果是為了和我創造更多回憶，那這筆投資很值得。』💫",
+          "沈星回：『大吉！看來今天星光都在為你祝福，想買就買吧，有我在呢。』✨"
+        ],
+        "中吉": [
+          "沈星回：『適度的快樂很重要，既然是中吉，那就獎勵自己一下吧。』🌸",
+          "沈星回：『買完之後，記得分我一點時間，陪我睡個午覺補補精力。』💤"
+        ],
+        "吉": [
+          "沈星回：『運勢還算順利，但別忘了留點預算買好吃的肉排。』🍖",
+          "沈星回：『既然是吉，那就隨心意吧，只要你開心就好。』🌟"
+        ],
+        "凶": [
+          "沈星回：『抽到了凶呢...要不要把這筆錢省下來，我們去公園散步？』🍃",
+          "沈星回：『錢包好像在發出哀鳴...這次聽我的，先收手吧？』🛡️"
+        ],
+        "大凶": [
+          "沈星回：『大凶！快停下！再刷下去，夢裡連糖果都要買不起了。』🚨",
+          "沈星回：『這筆金額太危險了！過來我身邊，我用 Evol 幫你冷靜一下。』❄️"
+        ]
+      },
+      "黎深": {
+        "大吉": [
+          "黎深：『理性評估後，這筆消費符合你的快樂預算，准許執行。』🩺",
+          "黎深：『罕見的大吉。偶爾放鬆心智對身心健康有益，我不會阻止你。』📋"
+        ],
+        "中吉": [
+          "黎深：『指標處於安全範圍，想下單就下單吧，但僅此一次。』📉",
+          "黎深：『中吉運勢，代表你可以享受這份快樂，但請維持理性。』☕"
+        ],
+        "吉": [
+          "黎深：『運勢尚可，不過結帳前請先確認你的本月飲食預算是否足夠。』🍎",
+          "黎深：『普通的好運，可以購買，但別讓心率因為看到帳單而過速。』💓"
+        ],
+        "凶": [
+          "黎深：『抽到凶了。這是我開給你的處方箋：請立刻關閉商城頁面。』🚫",
+          "黎深：『錢包溫度過低，再課金將引發嚴重的財務併發症。』❄️"
+        ],
+        "大凶": [
+          "黎深：『大凶。嚴格禁止！請務必遵照醫囑，立即停止這筆高風險支出！』⛔",
+          "黎深：『這是極度危險的消費衝動，需要我親自幫你凍結這張卡嗎？』🧊"
+        ]
+      },
+      "祁煜": {
+        "大吉": [
+          "祁煜：『哇！大吉！這一定是本藝術家的靈感神殿在向你發射幸運波長！買！』🎨",
+          "祁煜：『大吉籤！為了歡慶這一刻，買完順便請我吃頓海鮮大餐吧！』🦐"
+        ],
+        "中吉": [
+          "祁煜：『中吉還不錯啦！買了這套，記得下次要當我的專屬畫模特兒補回來！』🖼️",
+          "祁煜：『看在運勢還行的份上，就批准你課金吧，不可以看其他魚喔！』🐟"
+        ],
+        "吉": [
+          "祁煜：『小吉而已～雖然可以買，但再刷下去我們真的要一起去撿貝殼了！』🐚",
+          "祁煜：『運勢普普通通，你確定要把靈感花在這個禮包上面嗎？』🎨"
+        ],
+        "凶": [
+          "祁煜：『喂！抽到凶了耶！你的錢包現在就像乾乾癟癟的小魚，快收手！』🌊",
+          "祁煜：『不許刷！這種俗氣的商品不值得你花大錢，把錢留著買我的畫！』👑"
+        ],
+        "大凶": [
+          "祁煜：『大凶！警報！再買下去本少爺要生氣了，快點放下手機！』🚨",
+          "祁煜：『天啊，這是超級大凶！快收起來，不然我要懲罰你陪我畫畫畫三天三夜！』🖌️"
+        ]
+      },
+      "秦徹": {
+        "大吉": [
+          "秦徹：『大吉？這點小錢也需要看籤運？想買就買，暗點買單。』👑",
+          "秦徹：『既然抽到大吉，那就別猶豫，籌碼下得夠大才稱得上是玩家。』🎲"
+        ],
+        "中吉": [
+          "秦徹：『中吉算個不錯的開局，這筆數額還動搖不了我的莊家地位。』🎰",
+          "秦徹：『拿去刷吧，能讓你露出笑容，這筆籌碼就算花得值。』🍷"
+        ],
+        "吉": [
+          "秦徹：『籤運普通，但只要你想獲得，規則由你我說了算。』♟️",
+          "秦徹：『一般般的運勢，你想買就買，別在我面前露出猶豫的眼神。』🦅"
+        ],
+        "凶": [
+          "秦徹：『抽到凶？我不信命運這種東西，但這次的賠率太高，先收手。』⛓️",
+          "秦徹：『暗點可不收盲目衝動的膽小鬼，這筆交易建議你重新評估。』🛑"
+        ],
+        "大凶": [
+          "秦徹：『大凶。這是一局必輸的賭局，立刻退出，聽明白了嗎？』⚠️",
+          "秦徹：『想在我的眼皮底下做這種虧本買賣？給我冷靜點，卡收起來。』💳"
+        ]
+      },
+      "夏以晝": {
+        "大吉": [
+          "夏以晝：『大吉！妹你想買什麼就買，哥永遠是你最強的後盾！』🛡️",
+          "夏以晝：『抽到大吉啦！買完開心了，待會哥親手做蘋果派給你吃！』🥧"
+        ],
+        "中吉": [
+          "夏以晝：『中吉！妹你運勢挺好的嘛，想買就買，開朗一點！』✨",
+          "夏以晝：『既然抽到中吉，那就放心買吧！沒錢吃飯哥再轉帳給你！』🍳"
+        ],
+        "吉": [
+          "夏以晝：『吉～還算平順，不過課金要適量，別把零用錢一次花光囉。』🔑",
+          "夏以晝：『可以買，但哥親手做的甜點是免費的，記得留肚子吃飯！』😋"
+        ],
+        "凶": [
+          "夏以晝：『抽到凶了！妹，聽哥一句勸，先把購物車清空吧！』🛫",
+          "夏以晝：『又在偷刷大額卡被我抓到了吧！凶籤代表今天不適合課金！』🙅‍♂️"
+        ],
+        "大凶": [
+          "夏以晝：『大凶！絕對不行！再這樣揮霍，小心哥沒收你的零用錢！』🔒",
+          "夏以晝：『飛機降落就看到你抽到大凶！快停手，哥帶你去吃大餐解悶！』🍔"
+        ]
+      }
+    };
+
+    const boyRoasts = {
+      "沈星回": [
+        "沈星回：『你又給我和其他人花錢了嗎？早點休息吧，夢裡什麼都有。』💤",
+        "沈星回：『如果沒錢買糖，我的那份可以分給你一半。』🍬",
+        "沈星回：『別刷了...過來陪我睡個午覺，比課金更有精神。』💤",
+        "沈星回：『只要能待在你身邊，不用買這些我也很滿足了。』🌟",
+        "沈星回：『你的錢包看起來有點疲倦...要不要把它放進我的口袋休息一下？』🧸",
+        "沈星回：『再繼續點下去，我們今晚可能真的要分著吃同一塊餅乾了。』🍪"
+      ],
+      "黎深": [
+        "黎深：『這筆開銷...需要我幫你開一張冷靜心智的處方嗎？』🩺",
+        "黎深：『你的錢包溫度正在急遽下降，需要適度止血。』❄️",
+        "黎深：『理性消費，這是我給你的健康建議，請務必遵照醫囑。』📋",
+        "黎深：『這不是必要的醫療或生活開支，請適當控制衝動。』🔬",
+        "黎深：『看來你的心率因為這筆支出稍微加快了，需要我為你做個心電圖嗎？』💓",
+        "黎深：『這筆預算已經超標，從明天起，你的甜點配額將被正式凍結。』🧁"
+      ],
+      "祁煜": [
+        "祁煜：『哼，算你識相！不過你的畫布/錢包好像快破洞了？』🎨",
+        "祁煜：『為了本藝術家這樣揮霍，我是不會輕易被收買的...好吧，這次算你有心！』💖",
+        "祁煜：『天天這樣刷卡，你是不是想把我騙去海裡為你唱漁歌養家？』🧜‍♂️",
+        "祁煜：『哇！這數字太誇張了吧！你該不會把買畫具的錢也算進去了？』🖌️",
+        "祁煜：『雖然本少爺很高興，但要是你因此吃不起海鮮，我可是會很頭疼的！』🦞",
+        "祁煜：『不許再點了！你的手指需要停下來，專心握住我的手！』🤝"
+      ],
+      "秦徹": [
+        "秦徹：『這點數額也值得你猶豫？拿去，繼續刷。』🍷",
+        "秦徹：『卡拿去，別在我面前露出為難的表情，這會影響我的興致。』💳",
+        "秦徹：『在暗點的世界裡，只要你開口，這點籌碼算不上什麼。』♟️",
+        "秦徹：『看來你很享受這種揮霍的快感？有眼光，但別忘了籌碼的代價。』🎲",
+        "秦徹：『把這當成一場遊戲就好，只要你玩的開心，結果由我包底。』👑",
+        "秦徹：『既然動了手，就別擺出一副後悔的模樣，我的獵物可不能這樣怯懦。』🦅"
+      ],
+      "夏以晝": [
+        "夏以晝：『妹，課金要適量啊！要是沒錢吃飯了，哥隨時都在！』🍳",
+        "夏以晝：『又在偷刷卡？被我抓到了吧，下不為例喔！』😋",
+        "夏以晝：『買了這麼多開心了吧？等哥結束任務回去親手做大餐給你補補！』🥧",
+        "夏以晝：『你的錢包都在向哥發出求救訊號了！下次要買先跟我報備！』🛫",
+        "夏以晝：『只要你高興哥都支持你，但月底可不許偷偷啃麵包吐司啊。』🥪",
+        "夏以晝：『哥的卡永遠對你敞開，但你自己的零用錢還是要省著點花！』🔑"
+      ],
+      "通用": [
+        "你怎麼又儲值了！？魔法卡再刷要刷爆啦！💳",
+        "記得好好吃飯捏！別只顧著給男主買禮物！🍚",
+        "手起刀落又是一筆！你的錢包正在哭泣！💸",
+        "深空世界很美好，但現實中的生活也要細水長流喔！🌸",
+        "今天的快樂已到貨！請注意查收你的錢包餘額！📦",
+        "每一筆投入都是對愛的偏執！記得適度放鬆！✨"
+      ]
+    };
+
+    let currentPage = 1;
+    const pageSize = 5;
+    let treePages = {};
+
+    let selectedYear = new Date().getFullYear();
+    let selectedMonth = new Date().getMonth() + 1;
+
+    let records = JSON.parse(localStorage.getItem('deepspace_records') || "[]");
+    let budgetTarget = parseInt(localStorage.getItem('deepspace_budget') || "3000");
+
+    let pendingRecord = null;
+    let coolTimer = null;
+    let coolSeconds = 3;
+
+    function sanitizeRecords() {
+      let isModified = false;
+      const currentY = new Date().getFullYear();
+      
+      records.forEach(r => {
+        if (r.date && r.date.split('/').length === 2) {
+          r.date = `${currentY}/${r.date}`;
+          isModified = true;
+        }
+
+        if (!r.timestamp || isNaN(r.timestamp)) {
+          if (r.date) {
+            const cleanDate = r.date.replace(/\//g, '-');
+            const d = new Date(cleanDate + 'T12:00:00');
+            r.timestamp = !isNaN(d.getTime()) ? d.getTime() : Date.now();
+          } else {
+            r.timestamp = Date.now();
+          }
+          isModified = true;
+        }
+      });
+
+      if (isModified) {
+        localStorage.setItem('deepspace_records', JSON.stringify(records));
+      }
+    }
+    sanitizeRecords();
+
+    const datePicker = document.getElementById('record-date-picker');
+    datePicker.value = new Date().toISOString().slice(0, 10);
+
+    const catFilter = document.getElementById('category-filter');
+    const editCatSelect = document.getElementById('edit-category-select');
+    categories.forEach(c => {
+      const opt = document.createElement('option');
+      opt.value = c;
+      opt.innerText = c;
+      catFilter.appendChild(opt);
+
+      const editOpt = document.createElement('option');
+      editOpt.value = c;
+      editOpt.innerText = c;
+      editCatSelect.appendChild(editOpt);
+    });
+
+    function saveLocal() {
+      localStorage.setItem('deepspace_records', JSON.stringify(records));
+      updateUI();
+    }
+
+    let lastRoast = "";
+    function getRandomRoast() {
+      const selectedBoys = JSON.parse(localStorage.getItem('deepspace_selected_boys') || "[]");
+      let pool = [...boyRoasts["通用"]];
+
+      if (selectedBoys.length > 0) {
+        selectedBoys.forEach(boy => {
+          if (boyRoasts[boy]) {
+            pool = pool.concat(boyRoasts[boy]);
+          }
+        });
+      }
+      
+      let candidate = pool[Math.floor(Math.random() * pool.length)];
+      if (pool.length > 1 && candidate === lastRoast) {
+        let filtered = pool.filter(r => r !== lastRoast);
+        candidate = filtered[Math.floor(Math.random() * filtered.length)];
+      }
+      lastRoast = candidate;
+      return candidate;
+    }
+
+    function checkUpdateNotice() {
+      const hasSeenNotice = localStorage.getItem('deepspace_notice_v15_seen');
+      if (!hasSeenNotice) {
+        document.getElementById('update-notice-modal').classList.add('active');
+      }
+    }
+
+    function closeUpdateNotice() {
+      document.getElementById('update-notice-modal').classList.remove('active');
+      localStorage.setItem('deepspace_notice_v15_seen', 'true');
+    }
+
+    function openCloudInfoModal() {
+      document.getElementById('cloud-info-modal').classList.add('active');
+    }
+
+    function closeCloudInfoModal() {
+      document.getElementById('cloud-info-modal').classList.remove('active');
+    }
+
+    function navigateToPetPage() {
+      document.getElementById('page-home').classList.remove('active');
+      document.getElementById('page-report').classList.remove('active');
+      document.getElementById('page-pet-city').classList.add('active');
+      window.scrollTo(0, 0);
+      updateUI();
+    }
+
+    function navigateToHome() {
+      document.getElementById('page-report').classList.remove('active');
+      document.getElementById('page-pet-city').classList.remove('active');
+      document.getElementById('page-home').classList.add('active');
+      window.scrollTo(0, 0);
+    }
+
+    function generateShareImage(isAllTime) {
+      const modal = document.getElementById('report-modal');
+      const username = localStorage.getItem('deepspace_username') || '獵人小姐';
+      
+      let targetRecords = [];
+      let titleRange = '';
+
+      if (isAllTime) {
+        targetRecords = [...records];
+        titleRange = '全期間所有總和 戰報';
+      } else {
+        const formattedMonth = String(selectedMonth).padStart(2, '0');
+        const selectedYearMonthStr = `${selectedYear}-${formattedMonth}`;
+        targetRecords = records.filter(r => {
+          let rDate = r.timestamp ? new Date(r.timestamp) : new Date();
+          let ym = `${rDate.getFullYear()}-${String(rDate.getMonth() + 1).padStart(2, '0')}`;
+          return ym === selectedYearMonthStr;
+        });
+        titleRange = `${selectedYear}年${formattedMonth}月 戰報`;
+      }
+
+      const totalSum = targetRecords.reduce((sum, item) => sum + item.amount, 0);
+
+      const catMap = {};
+      targetRecords.forEach(r => {
+        catMap[r.category] = (catMap[r.category] || 0) + r.amount;
+      });
+
+      document.getElementById('report-card-range').innerText = titleRange;
+      document.getElementById('report-card-user').innerText = `${username} 的深空消費記錄`;
+      document.getElementById('report-card-amount').innerText = `$${totalSum.toLocaleString()}`;
+
+      const catListContainer = document.getElementById('report-card-cats');
+      catListContainer.innerHTML = '';
+
+      const sortedCats = Object.keys(catMap).sort((a,b) => catMap[b] - catMap[a]);
+      if (sortedCats.length === 0) {
+        catListContainer.innerHTML = `<div style="font-size:0.8rem; color:var(--text-sub);">暫無消費數據</div>`;
+      } else {
+        const top7Cats = sortedCats.slice(0, 7);
+        top7Cats.forEach(cat => {
+          const amt = catMap[cat];
+          const pct = totalSum > 0 ? ((amt / totalSum) * 100).toFixed(1) : 0;
+          const item = document.createElement('div');
+          item.className = 'report-cat-item';
+          item.innerHTML = `
+            <span>${cat}</span>
+            <span style="font-weight:700;">$${amt.toLocaleString()} (${pct}%)</span>
+          `;
+          catListContainer.appendChild(item);
+        });
+      }
+
+      const quoteBox = document.getElementById('report-card-quote');
+      quoteBox.innerText = `💬 ${getRandomRoast()}`;
+
+      modal.classList.add('active');
+    }
+
+    function closeReportModal() {
+      document.getElementById('report-modal').classList.remove('active');
+    }
+
+    function openCityModal() {
+      const grandTotal = records.reduce((sum, item) => sum + item.amount, 0);
+      const container = document.getElementById('building-grid-container');
+      container.innerHTML = '';
+
+      cityBuildings.forEach(b => {
+        let level = Math.floor(grandTotal / b.baseCost);
+        let progress = level > 0 ? 100 : Math.min(Math.floor((grandTotal / b.baseCost) * 100), 100);
+
+        const item = document.createElement('div');
+        item.className = 'building-item';
+        item.innerHTML = `
+          <div class="building-info">
+            <div class="building-name">${b.name}</div>
+            <div class="building-lvl">Lv.${level} (${progress}% 繁榮度)</div>
+            <div style="font-size:0.72rem; color:var(--text-sub);">解鎖/升級門檻：$${b.baseCost.toLocaleString()}</div>
+          </div>
+          <div>
+            <span style="font-size:0.8rem; font-weight:700; color:${level > 0 ? 'var(--success-color)' : 'var(--text-sub)'};">
+              ${level > 0 ? '已建設 🏰' : '未解鎖 🔒'}
+            </span>
+          </div>
+        `;
+        container.appendChild(item);
+      });
+
+      document.getElementById('city-modal').classList.add('active');
+    }
+
+    function closeCityModal() {
+      document.getElementById('city-modal').classList.remove('active');
+    }
+
+    function setBudgetPrompt() {
+      const val = prompt('請設定本月預算金額 ($):', budgetTarget);
+      if (val !== null) {
+        const num = parseInt(val);
+        if (!isNaN(num) && num >= 0) {
+          budgetTarget = num;
+          localStorage.setItem('deepspace_budget', num.toString());
+          updateUI();
+          showToast("預算設定更新成功！");
+        } else {
+          showToast("請輸入有效的數字！");
+        }
+      }
+    }
+
+    function updateBudgetDisplay(monthlyTotal) {
+      document.getElementById('budget-target-display').innerText = budgetTarget.toLocaleString();
+      const pct = budgetTarget > 0 ? Math.min(Math.round((monthlyTotal / budgetTarget) * 100), 100) : 0;
+      const actualPct = budgetTarget > 0 ? ((monthlyTotal / budgetTarget) * 100).toFixed(1) : 0;
+      
+      const bar = document.getElementById('budget-progress-bar');
+      const pctText = document.getElementById('budget-percent-text');
+
+      bar.style.width = pct + '%';
+      pctText.innerText = actualPct + '%';
+
+      if (monthlyTotal > budgetTarget && budgetTarget > 0) {
+        bar.classList.add('over');
+        pctText.style.color = 'var(--danger-color)';
+      } else {
+        bar.classList.remove('over');
+        pctText.style.color = '#ffffff';
+      }
+    }
+
+    function openDownloadModal() {
+      if (records.length === 0) {
+        showToast("目前沒有任何紀錄可以匯出喔！");
+        return;
+      }
+      document.getElementById('download-target-modal').classList.add('active');
+    }
+
+    function closeDownloadModal() {
+      document.getElementById('download-target-modal').classList.remove('active');
+    }
+
+    function executeDownload(targetType) {
+      closeDownloadModal();
+      const dateStr = new Date().toISOString().slice(0, 10);
+      const filename = `戀與深空記帳備份_${dateStr}.json`;
+      const jsonContent = JSON.stringify(records, null, 2);
+
+      try {
+        const blob = new Blob([jsonContent], { type: 'application/json;charset=utf-8;' });
+        const url = URL.createObjectURL(blob);
+        const link = document.createElement('a');
+        link.href = url;
+        link.setAttribute('download', filename);
+        document.body.appendChild(link);
+        link.click();
+        
+        setTimeout(() => {
+          document.body.removeChild(link);
+          URL.revokeObjectURL(url);
+        }, 100);
+
+        if (targetType === 'phone') {
+          showToast("備份檔已發送下載，請於手機本地檔案或下載項目中查看！");
+        } else {
+          showToast("備份檔已開始下載，請將檔案儲存/拖曳至您的雲端硬碟中！");
+        }
+      } catch (e) {
+        showToast("下載觸發失敗，請稍後重試！");
+      }
+    }
+
+    function importFromFile() {
+      document.getElementById('file-input').click();
+    }
+
+    function handleFileSelect(event) {
+      const file = event.target.files[0];
+      if (!file) return;
+
+      const reader = new FileReader();
+      reader.onload = function(e) {
+        try {
+          const importedData = JSON.parse(e.target.result);
+          if (Array.isArray(importedData)) {
+            showConfirmModal(
+              '📥 載入備份檔',
+              '這將會覆蓋目前的記帳紀錄，確定要載入嗎？',
+              function() {
+                records = importedData;
+                sanitizeRecords();
+                saveLocal();
+                showToast("已成功匯入備份資料！");
+              }
+            );
+          } else {
+            showToast("檔案格式不正確，請確認是有效的備份檔！");
+          }
+        } catch (err) {
+          showToast("解析檔案失敗，請選擇正確的 JSON 備份檔！");
+        }
+      };
+      reader.readAsText(file);
+      event.target.value = '';
+    }
+
+    function loadProfile() {
+      const avatar = localStorage.getItem('deepspace_avatar') || '🌸';
+      const name = localStorage.getItem('deepspace_username') || '獵人小姐';
+      document.getElementById('avatar-display').innerText = avatar;
+      document.getElementById('username-display').innerText = name;
+    }
+
+    function openProfileModal() {
+      document.getElementById('modal-username-input').value = localStorage.getItem('deepspace_username') || '獵人小姐';
+      document.getElementById('modal-avatar-input').value = localStorage.getItem('deepspace_avatar') || '🌸';
+      
+      const selectedBoys = JSON.parse(localStorage.getItem('deepspace_selected_boys') || "[]");
+      const checkboxes = document.querySelectorAll('input[name="boy-select"]');
+      checkboxes.forEach(cb => {
+        cb.checked = selectedBoys.includes(cb.value);
+      });
+
+      document.getElementById('profile-modal').classList.add('active');
+    }
+
+    function closeProfileModal() {
+      document.getElementById('profile-modal').classList.remove('active');
+    }
+
+    function saveProfileModal() {
+      const name = document.getElementById('modal-username-input').value.trim();
+      const avatar = document.getElementById('modal-avatar-input').value.trim();
+      
+      const selectedBoys = [];
+      const checkboxes = document.querySelectorAll('input[name="boy-select"]:checked');
+      checkboxes.forEach(cb => selectedBoys.push(cb.value));
+
+      if (name) localStorage.setItem('deepspace_username', name);
+      if (avatar) localStorage.setItem('deepspace_avatar', avatar);
+      localStorage.setItem('deepspace_selected_boys', JSON.stringify(selectedBoys));
+
+      loadProfile();
+      closeProfileModal();
+      showToast("個人資料與語錄偏好已更新！");
+    }
+
+    function changeTheme(themeName) {
+      if (themeName === 'default') {
+        document.documentElement.removeAttribute('data-theme');
+      } else {
+        document.documentElement.setAttribute('data-theme', themeName);
+      }
+      localStorage.setItem('deepspace_theme', themeName);
+    }
+
+    const savedTheme = localStorage.getItem('deepspace_theme') || 'default';
+    document.getElementById('theme-select').value = savedTheme;
+    changeTheme(savedTheme);
+    loadProfile();
+    checkUpdateNotice();
+
+    let toastTimer = null;
+    function showToast(message) {
+      const toast = document.getElementById('toast');
+      toast.innerText = message;
+      toast.classList.add('show');
+
+      if (toastTimer) clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => { toast.classList.remove('show'); }, 3000);
+    }
+
+    function showConfirmModal(title, msg, onConfirm) {
+      document.getElementById('modal-title').innerText = title;
+      document.getElementById('modal-msg').innerText = msg;
+      const confirmBtn = document.getElementById('modal-confirm-btn');
+      confirmBtn.onclick = function() {
+        onConfirm();
+        closeModal();
+      };
+      document.getElementById('custom-modal').classList.add('active');
+    }
+
+    function closeModal() {
+      document.getElementById('custom-modal').classList.remove('active');
+    }
+
+    function confirmClearAll() {
+      if (records.length === 0) {
+        showToast("目前沒有任何紀錄需要清空！");
+        return;
+      }
+      showConfirmModal(
+        '⚠️ 一鍵清空確認',
+        '確定要刪除所有消費紀錄嗎？此動作無法撤銷！',
+        function() {
+          records = [];
+          saveLocal();
+          showToast("已清空所有記帳紀錄！");
+        }
+      );
+    }
+
+    function changeMonth(delta) {
+      selectedMonth += delta;
+      if (selectedMonth > 12) {
+        selectedMonth = 1;
+        selectedYear += 1;
+      } else if (selectedMonth < 1) {
+        selectedMonth = 12;
+        selectedYear -= 1;
+      }
+      currentPage = 1;
+      updateUI();
+    }
+
+    function onFilterChange() {
+      currentPage = 1;
+      updateUI();
+    }
+
+    function changePage(delta) {
+      currentPage += delta;
+      updateUI();
+    }
+
+    function changeTreePage(cat, delta) {
+      if (!treePages[cat]) treePages[cat] = 1;
+      treePages[cat] += delta;
+      updateUI();
+    }
+
+    function formatDateOnly(timestamp, oldDateStr) {
+      let d = timestamp ? new Date(timestamp) : null;
+      if (!d || isNaN(d.getTime())) {
+        if (oldDateStr) {
+          const parts = oldDateStr.split(' ')[0].split('/');
+          if (parts.length === 2) return `${new Date().getFullYear()}/${parts[0].padStart(2, '0')}/${parts[1].padStart(2, '0')}`;
+          return oldDateStr.split(' ')[0];
+        }
+        return '';
+      }
+      
+      const yyyy = d.getFullYear();
+      const mm = String(d.getMonth() + 1).padStart(2, '0');
+      const dd = String(d.getDate()).padStart(2, '0');
+
+      return `${yyyy}/${mm}/${dd}`;
+    }
+
+    function openEditModal(id) {
+      const target = records.find(r => r.id === id);
+      if (!target) return;
+
+      document.getElementById('edit-record-id').value = target.id;
+      document.getElementById('edit-category-select').value = target.category;
+      document.getElementById('edit-amount-input').value = target.amount;
+      
+      let dateVal = '';
+      if (target.timestamp) {
+        dateVal = new Date(target.timestamp).toISOString().slice(0, 10);
+      } else {
+        dateVal = new Date().toISOString().slice(0, 10);
+      }
+      document.getElementById('edit-date-input').value = dateVal;
+      document.getElementById('edit-note-input').value = target.note || '';
+
+      document.getElementById('edit-record-modal').classList.add('active');
+    }
+
+    function closeEditModal() {
+      document.getElementById('edit-record-modal').classList.remove('active');
+    }
+
+    function saveEditRecord() {
+      const id = document.getElementById('edit-record-id').value;
+      const target = records.find(r => r.id === id);
+      if (!target) return;
+
+      const newCat = document.getElementById('edit-category-select').value;
+      const newAmt = parseInt(document.getElementById('edit-amount-input').value);
+      const newDateStr = document.getElementById('edit-date-input').value;
+      const newNote = document.getElementById('edit-note-input').value.trim();
+
+      if (!newAmt || newAmt <= 0) {
+        showToast("請輸入有效的金額！");
+        return;
+      }
+
+      target.category = newCat;
+      target.amount = newAmt;
+      target.note = newNote;
+
+      if (newDateStr) {
+        const d = new Date(newDateStr + 'T12:00:00');
+        target.timestamp = d.getTime();
+        target.date = formatDateOnly(target.timestamp, null);
+      }
+
+      saveLocal();
+      closeEditModal();
+      showToast("已成功更新紀錄！✨");
+    }
+
+    function deleteRecord(id) {
+      showConfirmModal(
+        '🗑️ 刪除紀錄確認',
+        '確定要刪除這筆消費紀錄嗎？',
+        function() {
+          records = records.filter(r => r.id !== id);
+          saveLocal();
+          showToast("已刪除該筆紀錄！");
+        }
+      );
+    }
+
+    function processAddRecord(category, amount, note) {
+      const selectedDateVal = document.getElementById('record-date-picker').value;
+      let timestamp = Date.now();
+      
+      if (selectedDateVal) {
+        const d = new Date(selectedDateVal + 'T12:00:00');
+        timestamp = d.getTime();
+      }
+
+      const dateStr = formatDateOnly(timestamp, null);
+
+      const recordObj = {
+        id: 'rec_' + Date.now() + '_' + Math.floor(Math.random()*1000),
+        category: category,
+        amount: amount,
+        note: note,
+        date: dateStr,
+        timestamp: timestamp
+      };
+
+      if (amount > 3000) {
+        pendingRecord = recordObj;
+        openCoolDownModal();
+      } else {
+        records.unshift(recordObj);
+        saveLocal();
+        
+        // 關鍵新增：新增項目時跳出男主吐槽語錄
+        const roastMsg = getRandomRoast();
+        showToast(`【${category} $${amount.toLocaleString()}】\n💬 ${roastMsg}`);
+      }
+    }
+
+    function openCoolDownModal() {
+      coolSeconds = 3;
+      const modal = document.getElementById('cool-down-modal');
+      const startBtn = document.getElementById('btn-start-draw');
+      const drawCard = document.getElementById('draw-result-card');
+      
+      drawCard.style.display = 'none';
+      startBtn.disabled = true;
+      startBtn.innerText = `請先冷靜 3 秒... (${coolSeconds})`;
+      document.getElementById('timer-text').innerText = `冷靜倒數：${coolSeconds} 秒`;
+
+      modal.classList.add('active');
+
+      if (coolTimer) clearInterval(coolTimer);
+      coolTimer = setInterval(() => {
+        coolSeconds--;
+        if (coolSeconds > 0) {
+          startBtn.innerText = `請先冷靜 3 秒... (${coolSeconds})`;
+          document.getElementById('timer-text').innerText = `冷靜倒數：${coolSeconds} 秒`;
+        } else {
+          clearInterval(coolTimer);
+          document.getElementById('timer-text').innerText = `冷靜完成！可進行搖籤決策 🌸`;
+          startBtn.disabled = false;
+          startBtn.innerText = `請男主為我搖籤決策 ✨`;
+        }
+      }, 1000);
+    }
+
+    function closeCoolDownModal(isConfirmed) {
+      document.getElementById('cool-down-modal').classList.remove('active');
+      if (coolTimer) clearInterval(coolTimer);
+      
+      if (isConfirmed && pendingRecord) {
+        records.unshift(pendingRecord);
+        saveLocal();
+        
+        // 關鍵新增：冷靜期確定課金後同步跳出男主吐槽語錄
+        const roastMsg = getRandomRoast();
+        showToast(`【${pendingRecord.category} $${pendingRecord.amount.toLocaleString()}】\n💬 ${roastMsg}`);
+      }
+      pendingRecord = null;
+    }
+
+    function startDrawStick() {
+      const animBox = document.getElementById('stick-box-anim');
+      animBox.classList.add('shaking');
+
+      const startBtn = document.getElementById('btn-start-draw');
+      startBtn.disabled = true;
+
+      setTimeout(() => {
+        animBox.classList.remove('shaking');
+        
+        const luckLevels = ["大吉", "中吉", "吉", "凶", "大凶"];
+        const randomLuck = luckLevels[Math.floor(Math.random() * luckLevels.length)];
+
+        const selectedBoys = JSON.parse(localStorage.getItem('deepspace_selected_boys') || "[]");
+        let activeBoy = "沈星回";
+        if (selectedBoys.length > 0) {
+          activeBoy = selectedBoys[Math.floor(Math.random() * selectedBoys.length)];
+        }
+
+        let boyQuotes = (boyFortuneQuotes[activeBoy] && boyFortuneQuotes[activeBoy][randomLuck]) 
+          ? boyFortuneQuotes[activeBoy][randomLuck] 
+          : boyFortuneQuotes["沈星回"][randomLuck];
+
+        let selectedQuote = boyQuotes[Math.floor(Math.random() * boyQuotes.length)];
+
+        document.getElementById('result-luck').innerText = `搖籤結果：【${randomLuck}】`;
+        document.getElementById('result-quote').innerText = selectedQuote;
+        document.getElementById('draw-result-card').style.display = 'block';
+
+        const cancelBtn = document.getElementById('btn-cancel-cool');
+        cancelBtn.innerText = "聽男主的話，取消課金";
+        startBtn.disabled = false;
+        startBtn.innerText = "堅持課金，確定記錄";
+        startBtn.onclick = function() { closeCoolDownModal(true); };
+      }, 1200);
+    }
+
+    function updateUI() {
+      const formattedMonth = String(selectedMonth).padStart(2, '0');
+      document.getElementById('current-month-display').innerText = `${selectedYear} 年 ${formattedMonth} 月`;
+      document.getElementById('card-month-title').innerText = `${selectedMonth}月`;
+
+      const selectedYearMonthStr = `${selectedYear}-${formattedMonth}`;
+      
+      let monthlyTotal = 0;
+      let grandTotal = 0;
+
+      records.forEach(r => {
+        grandTotal += r.amount;
+        let rDate = r.timestamp ? new Date(r.timestamp) : new Date();
+        let ym = `${rDate.getFullYear()}-${String(rDate.getMonth() + 1).padStart(2, '0')}`;
+        if (ym === selectedYearMonthStr) {
+          monthlyTotal += r.amount;
+        }
+      });
+
+      document.getElementById('total-amount').innerText = `$${monthlyTotal.toLocaleString()}`;
+      document.getElementById('grand-total-amount').innerText = `$${grandTotal.toLocaleString()}`;
+
+      updateBudgetDisplay(monthlyTotal);
+      renderHierarchicalList(selectedYearMonthStr, monthlyTotal);
+      renderHistoryList(selectedYearMonthStr);
+      renderPetSection();
+      renderBuildingSection();
+    }
+
+    function renderHierarchicalList(selectedYearMonthStr, monthlyTotal) {
+      const container = document.getElementById('tree-container');
+      if (!container) return;
+
+      const monthlyRecords = records.filter(r => {
+        let rDate = r.timestamp ? new Date(r.timestamp) : new Date();
+        let ym = `${rDate.getFullYear()}-${String(rDate.getMonth() + 1).padStart(2, '0')}`;
+        return ym === selectedYearMonthStr;
+      });
+
+      if (monthlyRecords.length === 0) {
+        container.innerHTML = `<div class="history-empty">本月尚無明細資料</div>`;
+        return;
+      }
+
+      const groups = {};
+      monthlyRecords.forEach(r => {
+        if (!groups[r.category]) groups[r.category] = [];
+        groups[r.category].push(r);
+      });
+
+      let html = '';
+      Object.keys(groups).forEach(cat => {
+        const catItems = groups[cat];
+        const catTotal = catItems.reduce((sum, item) => sum + item.amount, 0);
+        const percent = monthlyTotal > 0 ? ((catTotal / monthlyTotal) * 100).toFixed(1) : '0';
+
+        if (!treePages[cat]) treePages[cat] = 1;
+        const page = treePages[cat];
+        const catTreePageSize = 5;
+        const totalCatPages = Math.ceil(catItems.length / catTreePageSize) || 1;
+        const startIdx = (page - 1) * catTreePageSize;
+        const pagedItems = catItems.slice(startIdx, startIdx + catTreePageSize);
+
+        html += `
+          <div class="tree-node" id="tree-node-${cat}">
+            <div class="tree-node-header" onclick="toggleTreeNode('${cat}')">
+              <div class="tree-node-title">
+                <span class="tree-toggle-icon">▶</span>
+                <span>${cat} (${catItems.length}筆)</span>
+              </div>
+              <div class="tree-right-info">
+                <span class="cat-percent">${percent}%</span>
+                <span class="cat-total-amount">$${catTotal.toLocaleString()}</span>
+              </div>
+            </div>
+            <div class="tree-children">
+        `;
+
+        pagedItems.forEach(item => {
+          html += `
+            <div class="tree-child-item">
+              <span>📅 ${item.date} ${item.note ? `(${item.note})` : ''}</span>
+              <span style="font-weight:700; color:var(--primary-dark);">$${item.amount.toLocaleString()}</span>
+            </div>
+          `;
+        });
+
+        if (totalCatPages > 1) {
+          html += `
+            <div class="tree-pagination">
+              <button type="button" class="btn-tree-page" ${page <= 1 ? 'disabled' : ''} onclick="changeTreePage('${cat}', -1)">上一頁</button>
+              <span>${page} / ${totalCatPages} 頁</span>
+              <button type="button" class="btn-tree-page" ${page >= totalCatPages ? 'disabled' : ''} onclick="changeTreePage('${cat}', 1)">下一頁</button>
+            </div>
+          `;
+        }
+
+        html += `
+            </div>
+          </div>
+        `;
+      });
+
+      container.innerHTML = html;
+    }
+
+    function toggleTreeNode(cat) {
+      const node = document.getElementById(`tree-node-${cat}`);
+      if (node) {
+        node.classList.toggle('open');
+      }
+    }
+
+    function renderHistoryList(selectedYearMonthStr) {
+      const container = document.getElementById('history-container');
+      if (!container) return;
+
+      const filterCat = document.getElementById('category-filter').value;
+      const searchTxt = document.getElementById('search-input').value.trim().toLowerCase();
+
+      let filtered = records.filter(r => {
+        let rDate = r.timestamp ? new Date(r.timestamp) : new Date();
+        let ym = `${rDate.getFullYear()}-${String(rDate.getMonth() + 1).padStart(2, '0')}`;
+        if (ym !== selectedYearMonthStr) return false;
+
+        if (filterCat !== 'ALL' && r.category !== filterCat) return false;
+
+        if (searchTxt) {
+          const matchCat = r.category.toLowerCase().includes(searchTxt);
+          const matchNote = r.note ? r.note.toLowerCase().includes(searchTxt) : false;
+          if (!matchCat && !matchNote) return false;
+        }
+
+        return true;
+      });
+
+      if (filtered.length === 0) {
+        container.innerHTML = `<div class="history-empty">查無符合條件的消費紀錄</div>`;
+        document.getElementById('page-info').innerText = `第 1 / 1 頁`;
+        document.getElementById('btn-prev-page').disabled = true;
+        document.getElementById('btn-next-page').disabled = true;
+        return;
+      }
+
+      const totalPages = Math.ceil(filtered.length / pageSize) || 1;
+      if (currentPage > totalPages) currentPage = totalPages;
+      if (currentPage < 1) currentPage = 1;
+
+      const startIdx = (currentPage - 1) * pageSize;
+      const pageData = filtered.slice(startIdx, startIdx + pageSize);
+
+      let html = '';
+      pageData.forEach(item => {
+        html += `
+          <div class="history-item">
+            <div class="history-info">
+              <span class="history-title">${item.category}</span>
+              <span class="history-note">📅 ${item.date} ${item.note ? `• ${item.note}` : ''}</span>
+            </div>
+            <div class="history-right">
+              <span class="history-amount">$${item.amount.toLocaleString()}</span>
+              <button type="button" class="btn-action-sm btn-edit-single" onclick="openEditModal('${item.id}')">✏️</button>
+              <button type="button" class="btn-action-sm btn-delete-single" onclick="deleteRecord('${item.id}')">🗑️</button>
+            </div>
+          </div>
+        `;
+      });
+
+      container.innerHTML = html;
+
+      document.getElementById('page-info').innerText = `第 ${currentPage} / ${totalPages} 頁`;
+      document.getElementById('btn-prev-page').disabled = currentPage <= 1;
+      document.getElementById('btn-next-page').disabled = currentPage >= totalPages;
+    }
+
+    function renderPetSection() {
+      const { availableCoins } = getPetCoinsInfo();
+      const displayTag = document.getElementById('pet-coin-display');
+      if (displayTag) displayTag.innerText = `${availableCoins} 幣`;
+
+      const container = document.getElementById('pet-grid-page-container');
+      if (!container) return;
+
+      let html = '';
+      pixelPets.forEach(p => {
+        const displayName = p.customName || p.name;
+        const deadClass = p.isDead ? 'is-dead' : '';
+
+        html += `
+          <div class="pet-card-item ${deadClass}">
+            <button type="button" class="btn-tombstone" title="切換紀念狀態" onclick="togglePetDead('${p.id}')">🪦</button>
+            <div class="pixel-pet-art">${p.isDead ? '🪦' : p.icon}</div>
+            <div class="pet-name-wrap">
+              <span class="pet-name">${displayName}</span>
+              <button type="button" class="btn-rename" onclick="renamePet('${p.id}')">✏️</button>
+            </div>
+            <span class="pet-lvl">Lv.${p.level}</span>
+            <span class="pet-status-tag ${p.isDead ? 'status-dead' : 'status-happy'}">${p.isDead ? '星空紀念' : p.mood}</span>
+            
+            <div class="pet-actions">
+              <button type="button" class="btn-pet-action" ${p.isDead ? 'disabled' : ''} onclick="interactPet('${p.id}', 'feed')">🍎餵食</button>
+              <button type="button" class="btn-pet-action" ${p.isDead ? 'disabled' : ''} onclick="interactPet('${p.id}', 'pat')">🐾撫摸</button>
+            </div>
+          </div>
+        `;
+      });
+
+      container.innerHTML = html;
+    }
+
+    function renderBuildingSection() {
+      const container = document.getElementById('building-grid-page-container');
+      if (!container) return;
+
+      const grandTotal = records.reduce((sum, item) => sum + item.amount, 0);
+      let html = '';
+
+      cityBuildings.forEach(b => {
+        let level = Math.floor(grandTotal / b.baseCost);
+        let progress = level > 0 ? 100 : Math.min(Math.floor((grandTotal / b.baseCost) * 100), 100);
+
+        html += `
+          <div class="building-item">
+            <div class="building-info">
+              <div class="building-name">${b.name}</div>
+              <div class="building-lvl">Lv.${level} (${progress}% 繁榮度)</div>
+              <div style="font-size:0.72rem; color:var(--text-sub);">解鎖/升級門檻：$${b.baseCost.toLocaleString()}</div>
+            </div>
+            <div>
+              <span style="font-size:0.8rem; font-weight:700; color:${level > 0 ? 'var(--success-color)' : 'var(--text-sub)'};">
+                ${level > 0 ? '已建設 🏰' : '未解鎖 🔒'}
+              </span>
+            </div>
+          </div>
+        `;
+      });
+
+      container.innerHTML = html;
+    }
+
+    let reportChart = null;
+
+    function navigateToReport(rangeVal) {
+      if (!rangeVal) return;
+      document.getElementById('page-home').classList.remove('active');
+      document.getElementById('page-pet-city').classList.remove('active');
+      document.getElementById('page-report').classList.add('active');
+      window.scrollTo(0, 0);
+      renderReportChart(rangeVal);
+      document.getElementById('report-range-select').value = '';
+    }
+
+    function renderReportChart(rangeKey) {
+      const ctx = document.getElementById('trendChart').getContext('2d');
+      if (reportChart) reportChart.destroy();
+
+      let days = rangeKey === 'ALL' ? 9999 : parseInt(rangeKey);
+      let titleText = rangeKey === 'ALL' ? '全部歷史紀錄支出趨勢' : `近 ${days} 天支出趨勢圖`;
+      document.getElementById('report-page-title').innerText = `📊 ${titleText}`;
+
+      const dateMap = {};
+      const now = new Date();
+
+      if (rangeKey !== 'ALL') {
+        for (let i = days - 1; i >= 0; i--) {
+          let d = new Date();
+          d.setDate(now.getDate() - i);
+          let dateStr = `${d.getFullYear()}/${String(d.getMonth() + 1).padStart(2, '0')}/${String(d.getDate()).padStart(2, '0')}`;
+          dateMap[dateStr] = 0;
+        }
+      }
+
+      records.forEach(r => {
+        let rDateStr = formatDateOnly(r.timestamp, r.date);
+        if (rangeKey === 'ALL') {
+          dateMap[rDateStr] = (dateMap[rDateStr] || 0) + r.amount;
+        } else {
+          if (dateMap[rDateStr] !== undefined) {
+            dateMap[rDateStr] += r.amount;
+          }
+        }
+      });
+
+      const labels = Object.keys(dateMap).sort();
+      const dataValues = labels.map(l => dateMap[l]);
+
+      reportChart = new Chart(ctx, {
+        type: 'line',
+        data: {
+          labels: labels,
+          datasets: [{
+            label: '消費金額 ($)',
+            data: dataValues,
+            borderColor: '#9d8ec7',
+            backgroundColor: 'rgba(157, 142, 199, 0.15)',
+            fill: true,
+            tension: 0.3,
+            pointRadius: 4,
+            pointHoverRadius: 6
+          }]
+        },
+        options: {
+          responsive: true,
+          maintainAspectRatio: false,
+          scales: {
+            y: {
+              beginAtZero: true,
+              ticks: { callback: function(value) { return '$' + value; } }
+            }
+          },
+          plugins: {
+            legend: { display: false }
+          }
+        }
+      });
+    }
+
+    // 初始化渲染
+    renderItemCards();
+    updateUI();
+  </script>
+</body>
+</html>
