@@ -155,10 +155,17 @@
       padding: 10px 0 14px;
     }
 
-    .user-profile {
+    /* 左上角暱稱與公告容器 */
+    .header-left-group {
       position: absolute;
       top: 0;
       left: 0;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .user-profile {
       display: flex;
       align-items: center;
       gap: 4px;
@@ -178,6 +185,27 @@
       white-space: nowrap;
       overflow: hidden;
       text-overflow: ellipsis;
+    }
+
+    .btn-notice-icon {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 2px;
+      background: var(--card-bg);
+      border: 1px solid var(--border-color);
+      color: var(--primary-dark);
+      padding: 4px 7px;
+      border-radius: 20px;
+      font-size: 0.78rem;
+      font-weight: 700;
+      cursor: pointer;
+      box-shadow: 0 2px 6px rgba(0,0,0,0.03);
+      transition: transform 0.15s ease, background 0.2s;
+    }
+    .btn-notice-icon:hover {
+      background: var(--primary-light);
+      transform: scale(1.05);
     }
 
     .theme-selector {
@@ -320,9 +348,9 @@
       margin-bottom: 20px;
       position: relative;
     }
-    .total-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 6px; gap: 6px; }
+    .total-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 6px; gap: 6px; flex-wrap: wrap; }
     .total-title { font-size: 0.88rem; opacity: 0.95; white-space: nowrap; }
-    .total-header-actions { display: flex; align-items: center; gap: 6px; }
+    .total-header-actions { display: flex; align-items: center; gap: 6px; flex-wrap: nowrap; }
 
     .btn-city-inline {
       background: rgba(255, 255, 255, 0.25);
@@ -357,7 +385,7 @@
     .budget-progress-bar { height: 100%; background: #ffffff; width: 0%; transition: width 0.3s ease, background-color 0.3s ease; }
     .budget-progress-bar.over { background: var(--danger-color) !important; }
 
-    .section-header-row { display: flex; justify-content: space-between; align-items: center; margin-bottom: 10px; flex-wrap: nowrap; }
+    .section-header-row { display: flex; justify-content: space-between; align-items: center; margin-bottom: 10px; flex-wrap: wrap; gap: 6px; }
     .section-title {
       font-size: 0.95rem;
       color: var(--primary-dark);
@@ -415,7 +443,15 @@
       width: 100%;
     }
     .item-card.full-width { grid-column: 1 / -1; }
-    .item-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 6px; }
+    .item-card.discount-card {
+      border-color: var(--success-color);
+      background: rgba(102, 187, 106, 0.04);
+    }
+    .item-card.discount-card .item-price-tag {
+      color: var(--success-color);
+      background: rgba(102, 187, 106, 0.14);
+    }
+    .item-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 6px; gap: 4px; }
     .item-name { font-size: 0.85rem; font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
     .item-price-tag {
       font-size: 0.72rem;
@@ -685,11 +721,15 @@
       border-radius: 10px;
       border-left: 3px solid var(--primary-color);
     }
+    .history-item.is-discount {
+      border-left-color: var(--success-color);
+    }
     .history-info { display: flex; flex-direction: column; gap: 2px; max-width: 58%; overflow: hidden; }
     .history-title { font-size: 0.85rem; font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
     .history-note { font-size: 0.75rem; color: var(--text-sub); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
     .history-right { display: flex; align-items: center; gap: 4px; flex-shrink: 0; }
     .history-amount { font-size: 0.88rem; font-weight: 700; color: var(--primary-dark); margin-right: 2px; white-space: nowrap; }
+    .history-amount.is-discount { color: var(--success-color); }
     
     .btn-action-sm {
       border: none;
@@ -917,6 +957,7 @@
       display: flex;
       gap: 4px;
       flex-shrink: 0;
+      flex-wrap: wrap;
     }
 
     .report-modal-card {
@@ -1002,15 +1043,28 @@
       color: var(--primary-dark);
       font-style: italic;
     }
+    .report-year-selector-row {
+      display: none;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      margin-top: 8px;
+    }
+    .report-year-selector-row.active {
+      display: flex;
+    }
   </style>
 </head>
 <body>
 
   <div class="app-container">
     <header>
-      <div class="user-profile" onclick="openProfileModal()">
-        <span class="user-avatar" id="avatar-display">🌸</span>
-        <span class="user-name" id="username-display">獵人小姐</span>
+      <div class="header-left-group">
+        <div class="user-profile" onclick="openProfileModal()">
+          <span class="user-avatar" id="avatar-display">🌸</span>
+          <span class="user-name" id="username-display">獵人小姐</span>
+        </div>
+        <button type="button" class="btn-notice-icon" title="查看更新公告" onclick="openUpdateNotice()">📢</button>
       </div>
 
       <div class="theme-selector">
@@ -1062,6 +1116,7 @@
         <div class="total-header">
           <span class="total-title"><span id="card-month-title">本月</span>累積總支出</span>
           <div class="total-header-actions">
+            <button type="button" class="btn-city-inline" id="btn-toggle-hide" onclick="toggleHideAmounts()">🙈 隱藏</button>
             <button type="button" class="btn-city-inline" onclick="navigateToPetPage()">🏙️ 養成城市寵物</button>
             <button type="button" class="btn-clear-all" onclick="confirmClearAll()">一鍵清空</button>
           </div>
@@ -1128,8 +1183,9 @@
       <div class="section-header-row" style="margin-top: 8px;">
         <div class="section-title">支出趨勢分析</div>
         <div class="export-btn-group">
-          <button type="button" class="btn-cloud" onclick="generateShareImage(false)" style="background: var(--card-bg);">🖼️ 當月戰報</button>
-          <button type="button" class="btn-cloud" onclick="generateShareImage(true)" style="background: var(--card-bg);">🌐 全期間總和</button>
+          <button type="button" class="btn-cloud" onclick="generateShareImage('month')" style="background: var(--card-bg);">🖼️ 當月戰報</button>
+          <button type="button" class="btn-cloud" onclick="generateShareImage('year')" style="background: var(--card-bg);">📅 當年度戰報</button>
+          <button type="button" class="btn-cloud" onclick="generateShareImage('all')" style="background: var(--card-bg);">🌐 全期間總和</button>
         </div>
       </div>
 
@@ -1215,6 +1271,12 @@
     <div class="report-modal-card">
       <button type="button" class="btn-modal-close" onclick="closeReportModal()">✕</button>
       <div class="modal-title" id="report-modal-header-title">✨ 深空專屬戰報 ✨</div>
+
+      <!-- 當年度戰報年份選擇器 -->
+      <div class="report-year-selector-row" id="report-year-selector-row">
+        <label for="report-year-select" style="font-size:0.82rem; font-weight:700; color:var(--primary-dark);">選擇年份：</label>
+        <select id="report-year-select" class="input-field" style="width:auto; min-width:110px; font-weight:700; color:var(--primary-dark);" onchange="onReportYearChange(this.value)"></select>
+      </div>
       
       <div class="report-preview-container" id="report-preview-card">
         <div class="report-card-header">
@@ -1290,10 +1352,10 @@
       <div class="update-notice-list">
         <p style="font-weight:700; color:var(--primary-dark); margin-bottom:6px;">✨ 最新版本升級亮點：</p>
         <ul>
-          <li><strong>☁️ 雲端下載穩定性全面修復</strong>：解決按下載無反應問題，並新增「下載至手機/雲端」之儲存選單！</li>
-          <li><strong>🐾 寵物六種情緒隨機變化</strong>：新增「開心、難過、生氣、肚子餓、睏倦、興奮」六種情緒，連摸 10 次不餵食將觸發持續肚子餓狀態！</li>
-          <li><strong>🎨 寵物互動按鈕視覺優化</strong>：將餵食與撫摸格子縮小，排版更加精緻好看不溢出！</li>
-          <li><strong>🪙 每紀錄 150 元獲取 1 寵物幣</strong>：維持記錄獲得寵物幣機制，輕鬆累積培育資源！</li>
+          <li><strong>🏷️ 新增「折扣」減項功能</strong>：在「其他」項目旁邊新增「折扣」卡片，可自訂減項金額與備註，系統將自動以負數扣除計算！</li>
+          <li><strong>🙈 新增「隱藏金額」按鈕</strong>：於總支出卡片右上角加入一鍵隱藏／顯示按鈕，開啟後所有金額將隱藏顯示為 <code>***</code>！</li>
+          <li><strong>📅 新增「當年度戰報」</strong>：在「當月戰報」旁邊新增「當年度戰報」，可自由選擇年份，生成與當月戰報一致的年度統計卡片！</li>
+          <li><strong>📢 左上角新增公告按鈕</strong>：點擊暱稱旁邊的 📢 小圖示，即可隨時重溫最新系統更新內容！</li>
         </ul>
       </div>
       <div class="modal-actions">
@@ -1357,8 +1419,8 @@
         <label style="color:var(--text-sub);">分類：</label>
         <select id="edit-category-select" class="input-field" style="margin-top: 4px; margin-bottom: 8px;"></select>
 
-        <label style="color:var(--text-sub);">金額 ($)：</label>
-        <input type="number" id="edit-amount-input" class="input-field" min="1" style="margin-top: 4px; margin-bottom: 8px;">
+        <label style="color:var(--text-sub);">金額 ($，折扣會自動以負數減項儲存)：</label>
+        <input type="number" id="edit-amount-input" class="input-field" style="margin-top: 4px; margin-bottom: 8px;">
 
         <label style="color:var(--text-sub);">紀錄日期：</label>
         <input type="date" id="edit-date-input" class="input-field" style="margin-top: 4px; margin-bottom: 8px;">
@@ -1389,7 +1451,7 @@
   <script>
     const categories = [
       '月卡', '週卡', '320元密約', '490元密約', '15元禮包', 
-      '30元禮包', '150元禮包', '290元禮包', '禮包', '150元活動密約', '衣服', '鑽石', '其他'
+      '30元禮包', '150元禮包', '290元禮包', '禮包', '150元活動密約', '衣服', '鑽石', '其他', '折扣'
     ];
 
     const defaultItemConfigs = [
@@ -1411,6 +1473,38 @@
 
     let customPrices = JSON.parse(localStorage.getItem('deepspace_custom_prices') || '{}');
     let isBatchEditing = false;
+    let isAmountsHidden = localStorage.getItem('deepspace_hide_amounts') === 'true';
+    let currentReportMode = 'month';
+    let currentReportYear = new Date().getFullYear();
+
+    function formatMoney(amount, withDollar = true) {
+      if (isAmountsHidden) {
+        return withDollar ? '$***' : '***';
+      }
+      if (amount < 0) {
+        const absStr = Math.abs(amount).toLocaleString();
+        return withDollar ? `-$${absStr}` : `-${absStr}`;
+      }
+      return withDollar ? `$${amount.toLocaleString()}` : amount.toLocaleString();
+    }
+
+    function updateHideToggleButton() {
+      const btn = document.getElementById('btn-toggle-hide');
+      if (btn) {
+        btn.innerText = isAmountsHidden ? '👁️ 顯示' : '🙈 隱藏';
+      }
+    }
+
+    function toggleHideAmounts() {
+      isAmountsHidden = !isAmountsHidden;
+      localStorage.setItem('deepspace_hide_amounts', isAmountsHidden ? 'true' : 'false');
+      updateHideToggleButton();
+      updateUI();
+      if (document.getElementById('report-modal').classList.contains('active')) {
+        renderShareReportContent(currentReportMode, currentReportYear);
+      }
+      showToast(isAmountsHidden ? '已隱藏金額顯示 (***)' : '已顯示金額明細');
+    }
 
     function saveCustomPrices() {
       localStorage.setItem('deepspace_custom_prices', JSON.stringify(customPrices));
@@ -1471,16 +1565,30 @@
       });
 
       html += `
-        <div class="item-card full-width">
+        <div class="item-card">
           <div class="item-header">
             <span class="item-name">其他</span>
             <span class="item-price-tag">自訂金額與備註</span>
           </div>
           <div class="item-inputs" style="flex-direction: column; gap: 6px;">
-            <div style="display: flex; gap: 6px; width: 100%; align-items: flex-start;">
-              <input type="number" id="input-other-price" class="input-field" placeholder="金額" min="1" style="width: 90px;">
+            <input type="number" id="input-other-price" class="input-field" placeholder="金額" min="1">
+            <div style="display: flex; gap: 4px; width: 100%; align-items: stretch;">
               <textarea id="input-other-note" class="input-field" placeholder="備註內容..." style="flex: 1;"></textarea>
-              <button type="button" class="btn-add" onclick="addOtherItem()" style="height: 54px;">加入</button>
+              <button type="button" class="btn-add" onclick="addOtherItem()" style="height: auto;">加入</button>
+            </div>
+          </div>
+        </div>
+
+        <div class="item-card discount-card">
+          <div class="item-header">
+            <span class="item-name">折扣</span>
+            <span class="item-price-tag">減項・自訂金額</span>
+          </div>
+          <div class="item-inputs" style="flex-direction: column; gap: 6px;">
+            <input type="number" id="input-discount-price" class="input-field" placeholder="扣除金額" min="1">
+            <div style="display: flex; gap: 4px; width: 100%; align-items: stretch;">
+              <textarea id="input-discount-note" class="input-field" placeholder="折扣備註..." style="flex: 1;"></textarea>
+              <button type="button" class="btn-add" onclick="addDiscountItem()" style="height: auto;">扣除</button>
             </div>
           </div>
         </div>
@@ -1570,6 +1678,23 @@
       if (noteInput) noteInput.value = '';
     }
 
+    function addDiscountItem() {
+      const priceInput = document.getElementById('input-discount-price');
+      const noteInput = document.getElementById('input-discount-note');
+      const rawAmount = parseInt(priceInput ? priceInput.value : '0');
+      const note = noteInput ? noteInput.value.trim() : '';
+
+      if (!rawAmount || isNaN(rawAmount) || rawAmount === 0) {
+        showToast("請輸入有效的折扣金額！");
+        return;
+      }
+
+      const discountAmount = -Math.abs(rawAmount);
+      processAddRecord('折扣', discountAmount, note);
+      if (priceInput) priceInput.value = '';
+      if (noteInput) noteInput.value = '';
+    }
+
     const cityBuildings = [
       { id: 'b1', name: '🏢 獵人協會分會', baseCost: 500, scale: 1.5 },
       { id: 'b2', name: '🔬 深空研究中心', baseCost: 1500, scale: 1.8 },
@@ -1621,7 +1746,7 @@
     let petCoinsSpent = parseInt(localStorage.getItem('deepspace_pet_coins_spent') || '0');
 
     function getPetCoinsInfo() {
-      const grandTotalSum = records.reduce((sum, item) => sum + item.amount, 0);
+      const grandTotalSum = Math.max(0, records.reduce((sum, item) => sum + item.amount, 0));
       const totalEarnedCoins = Math.floor(grandTotalSum / 150);
       const availableCoins = Math.max(0, totalEarnedCoins - petCoinsSpent);
       return { totalEarnedCoins, availableCoins };
@@ -1953,15 +2078,19 @@
     }
 
     function checkUpdateNotice() {
-      const hasSeenNotice = localStorage.getItem('deepspace_notice_v15_seen');
+      const hasSeenNotice = localStorage.getItem('deepspace_notice_v16_seen');
       if (!hasSeenNotice) {
         document.getElementById('update-notice-modal').classList.add('active');
       }
     }
 
+    function openUpdateNotice() {
+      document.getElementById('update-notice-modal').classList.add('active');
+    }
+
     function closeUpdateNotice() {
       document.getElementById('update-notice-modal').classList.remove('active');
-      localStorage.setItem('deepspace_notice_v15_seen', 'true');
+      localStorage.setItem('deepspace_notice_v16_seen', 'true');
     }
 
     function openCloudInfoModal() {
@@ -1987,16 +2116,65 @@
       window.scrollTo(0, 0);
     }
 
-    function generateShareImage(isAllTime) {
-      const modal = document.getElementById('report-modal');
+    function populateReportYearOptions() {
+      const yearSet = new Set();
+      yearSet.add(selectedYear);
+      yearSet.add(new Date().getFullYear());
+      records.forEach(r => {
+        const d = r.timestamp ? new Date(r.timestamp) : new Date();
+        if (!isNaN(d.getTime())) yearSet.add(d.getFullYear());
+      });
+
+      const years = Array.from(yearSet).sort((a, b) => b - a);
+      const selectEl = document.getElementById('report-year-select');
+      selectEl.innerHTML = '';
+      years.forEach(y => {
+        const opt = document.createElement('option');
+        opt.value = y;
+        opt.innerText = `${y} 年`;
+        if (y === currentReportYear) opt.selected = true;
+        selectEl.appendChild(opt);
+      });
+    }
+
+    function onReportYearChange(yearVal) {
+      currentReportYear = parseInt(yearVal);
+      renderShareReportContent('year', currentReportYear);
+    }
+
+    function generateShareImage(mode) {
+      if (mode === true) mode = 'all';
+      if (mode === false) mode = 'month';
+      currentReportMode = mode;
+
+      const yearRow = document.getElementById('report-year-selector-row');
+      if (mode === 'year') {
+        currentReportYear = selectedYear;
+        populateReportYearOptions();
+        yearRow.classList.add('active');
+      } else {
+        yearRow.classList.remove('active');
+      }
+
+      renderShareReportContent(mode, currentReportYear);
+      document.getElementById('report-modal').classList.add('active');
+    }
+
+    function renderShareReportContent(mode, year) {
       const username = localStorage.getItem('deepspace_username') || '獵人小姐';
       
       let targetRecords = [];
       let titleRange = '';
 
-      if (isAllTime) {
+      if (mode === 'all') {
         targetRecords = [...records];
         titleRange = '全期間所有總和 戰報';
+      } else if (mode === 'year') {
+        targetRecords = records.filter(r => {
+          let rDate = r.timestamp ? new Date(r.timestamp) : new Date();
+          return rDate.getFullYear() === year;
+        });
+        titleRange = `${year}年 年度戰報`;
       } else {
         const formattedMonth = String(selectedMonth).padStart(2, '0');
         const selectedYearMonthStr = `${selectedYear}-${formattedMonth}`;
@@ -2009,6 +2187,7 @@
       }
 
       const totalSum = targetRecords.reduce((sum, item) => sum + item.amount, 0);
+      const grossPositiveSum = targetRecords.reduce((sum, item) => sum + (item.amount > 0 ? item.amount : 0), 0);
 
       const catMap = {};
       targetRecords.forEach(r => {
@@ -2017,24 +2196,25 @@
 
       document.getElementById('report-card-range').innerText = titleRange;
       document.getElementById('report-card-user').innerText = `${username} 的深空消費記錄`;
-      document.getElementById('report-card-amount').innerText = `$${totalSum.toLocaleString()}`;
+      document.getElementById('report-card-amount').innerText = formatMoney(totalSum);
 
       const catListContainer = document.getElementById('report-card-cats');
       catListContainer.innerHTML = '';
 
-      const sortedCats = Object.keys(catMap).sort((a,b) => catMap[b] - catMap[a]);
+      const sortedCats = Object.keys(catMap).sort((a,b) => Math.abs(catMap[b]) - Math.abs(catMap[a]));
       if (sortedCats.length === 0) {
         catListContainer.innerHTML = `<div style="font-size:0.8rem; color:var(--text-sub);">暫無消費數據</div>`;
       } else {
         const top7Cats = sortedCats.slice(0, 7);
         top7Cats.forEach(cat => {
           const amt = catMap[cat];
-          const pct = totalSum > 0 ? ((amt / totalSum) * 100).toFixed(1) : 0;
+          const pct = grossPositiveSum > 0 ? ((amt / grossPositiveSum) * 100).toFixed(1) : 0;
           const item = document.createElement('div');
           item.className = 'report-cat-item';
+          const amtColor = amt < 0 ? 'color:var(--success-color);' : '';
           item.innerHTML = `
             <span>${cat}</span>
-            <span style="font-weight:700;">$${amt.toLocaleString()} (${pct}%)</span>
+            <span style="font-weight:700; ${amtColor}">${formatMoney(amt)} (${pct}%)</span>
           `;
           catListContainer.appendChild(item);
         });
@@ -2042,8 +2222,6 @@
 
       const quoteBox = document.getElementById('report-card-quote');
       quoteBox.innerText = `💬 ${getRandomRoast()}`;
-
-      modal.classList.add('active');
     }
 
     function closeReportModal() {
@@ -2056,8 +2234,8 @@
       container.innerHTML = '';
 
       cityBuildings.forEach(b => {
-        let level = Math.floor(grandTotal / b.baseCost);
-        let progress = level > 0 ? 100 : Math.min(Math.floor((grandTotal / b.baseCost) * 100), 100);
+        let level = Math.floor(Math.max(0, grandTotal) / b.baseCost);
+        let progress = level > 0 ? 100 : Math.min(Math.floor((Math.max(0, grandTotal) / b.baseCost) * 100), 100);
 
         const item = document.createElement('div');
         item.className = 'building-item';
@@ -2065,7 +2243,7 @@
           <div class="building-info">
             <div class="building-name">${b.name}</div>
             <div class="building-lvl">Lv.${level} (${progress}% 繁榮度)</div>
-            <div style="font-size:0.72rem; color:var(--text-sub);">解鎖/升級門檻：$${b.baseCost.toLocaleString()}</div>
+            <div style="font-size:0.72rem; color:var(--text-sub);">解鎖/升級門檻：${formatMoney(b.baseCost)}</div>
           </div>
           <div>
             <span style="font-size:0.8rem; font-weight:700; color:${level > 0 ? 'var(--success-color)' : 'var(--text-sub)'};">
@@ -2099,15 +2277,15 @@
     }
 
     function updateBudgetDisplay(monthlyTotal) {
-      document.getElementById('budget-target-display').innerText = budgetTarget.toLocaleString();
-      const pct = budgetTarget > 0 ? Math.min(Math.round((monthlyTotal / budgetTarget) * 100), 100) : 0;
+      document.getElementById('budget-target-display').innerText = formatMoney(budgetTarget, false);
+      const pct = budgetTarget > 0 ? Math.max(0, Math.min(Math.round((monthlyTotal / budgetTarget) * 100), 100)) : 0;
       const actualPct = budgetTarget > 0 ? ((monthlyTotal / budgetTarget) * 100).toFixed(1) : 0;
       
       const bar = document.getElementById('budget-progress-bar');
       const pctText = document.getElementById('budget-percent-text');
 
       bar.style.width = pct + '%';
-      pctText.innerText = actualPct + '%';
+      pctText.innerText = isAmountsHidden ? '***%' : actualPct + '%';
 
       if (monthlyTotal > budgetTarget && budgetTarget > 0) {
         bar.classList.add('over');
@@ -2248,6 +2426,7 @@
     document.getElementById('theme-select').value = savedTheme;
     changeTheme(savedTheme);
     loadProfile();
+    updateHideToggleButton();
     checkUpdateNotice();
 
     let toastTimer = null;
@@ -2368,13 +2547,19 @@
       if (!target) return;
 
       const newCat = document.getElementById('edit-category-select').value;
-      const newAmt = parseInt(document.getElementById('edit-amount-input').value);
+      let newAmt = parseInt(document.getElementById('edit-amount-input').value);
       const newDateStr = document.getElementById('edit-date-input').value;
       const newNote = document.getElementById('edit-note-input').value.trim();
 
-      if (!newAmt || newAmt <= 0) {
+      if (isNaN(newAmt) || newAmt === 0) {
         showToast("請輸入有效的金額！");
         return;
+      }
+
+      if (newCat === '折扣') {
+        newAmt = -Math.abs(newAmt);
+      } else {
+        newAmt = Math.abs(newAmt);
       }
 
       target.category = newCat;
@@ -2431,9 +2616,9 @@
         records.unshift(recordObj);
         saveLocal();
         
-        // 關鍵新增：新增項目時跳出男主吐槽語錄
+        const displayAmt = amount < 0 ? `-$${Math.abs(amount).toLocaleString()}` : `$${amount.toLocaleString()}`;
         const roastMsg = getRandomRoast();
-        showToast(`【${category} $${amount.toLocaleString()}】\n💬 ${roastMsg}`);
+        showToast(`【${category} ${displayAmt}】\n💬 ${roastMsg}`);
       }
     }
 
@@ -2473,7 +2658,6 @@
         records.unshift(pendingRecord);
         saveLocal();
         
-        // 關鍵新增：冷靜期確定課金後同步跳出男主吐槽語錄
         const roastMsg = getRandomRoast();
         showToast(`【${pendingRecord.category} $${pendingRecord.amount.toLocaleString()}】\n💬 ${roastMsg}`);
       }
@@ -2536,8 +2720,8 @@
         }
       });
 
-      document.getElementById('total-amount').innerText = `$${monthlyTotal.toLocaleString()}`;
-      document.getElementById('grand-total-amount').innerText = `$${grandTotal.toLocaleString()}`;
+      document.getElementById('total-amount').innerText = formatMoney(monthlyTotal);
+      document.getElementById('grand-total-amount').innerText = formatMoney(grandTotal);
 
       updateBudgetDisplay(monthlyTotal);
       renderHierarchicalList(selectedYearMonthStr, monthlyTotal);
@@ -2561,6 +2745,8 @@
         return;
       }
 
+      const grossPositiveSum = monthlyRecords.reduce((sum, item) => sum + (item.amount > 0 ? item.amount : 0), 0);
+
       const groups = {};
       monthlyRecords.forEach(r => {
         if (!groups[r.category]) groups[r.category] = [];
@@ -2571,7 +2757,8 @@
       Object.keys(groups).forEach(cat => {
         const catItems = groups[cat];
         const catTotal = catItems.reduce((sum, item) => sum + item.amount, 0);
-        const percent = monthlyTotal > 0 ? ((catTotal / monthlyTotal) * 100).toFixed(1) : '0';
+        const percent = grossPositiveSum > 0 ? ((catTotal / grossPositiveSum) * 100).toFixed(1) : '0';
+        const isDiscountCat = catTotal < 0;
 
         if (!treePages[cat]) treePages[cat] = 1;
         const page = treePages[cat];
@@ -2588,8 +2775,8 @@
                 <span>${cat} (${catItems.length}筆)</span>
               </div>
               <div class="tree-right-info">
-                <span class="cat-percent">${percent}%</span>
-                <span class="cat-total-amount">$${catTotal.toLocaleString()}</span>
+                <span class="cat-percent">${isAmountsHidden ? '***%' : `${percent}%`}</span>
+                <span class="cat-total-amount" style="${isDiscountCat ? 'color:var(--success-color);' : ''}">${formatMoney(catTotal)}</span>
               </div>
             </div>
             <div class="tree-children">
@@ -2599,7 +2786,7 @@
           html += `
             <div class="tree-child-item">
               <span>📅 ${item.date} ${item.note ? `(${item.note})` : ''}</span>
-              <span style="font-weight:700; color:var(--primary-dark);">$${item.amount.toLocaleString()}</span>
+              <span style="font-weight:700; color:${item.amount < 0 ? 'var(--success-color)' : 'var(--primary-dark)'};">${formatMoney(item.amount)}</span>
             </div>
           `;
         });
@@ -2670,14 +2857,15 @@
 
       let html = '';
       pageData.forEach(item => {
+        const isDiscount = item.amount < 0;
         html += `
-          <div class="history-item">
+          <div class="history-item ${isDiscount ? 'is-discount' : ''}">
             <div class="history-info">
               <span class="history-title">${item.category}</span>
               <span class="history-note">📅 ${item.date} ${item.note ? `• ${item.note}` : ''}</span>
             </div>
             <div class="history-right">
-              <span class="history-amount">$${item.amount.toLocaleString()}</span>
+              <span class="history-amount ${isDiscount ? 'is-discount' : ''}">${formatMoney(item.amount)}</span>
               <button type="button" class="btn-action-sm btn-edit-single" onclick="openEditModal('${item.id}')">✏️</button>
               <button type="button" class="btn-action-sm btn-delete-single" onclick="deleteRecord('${item.id}')">🗑️</button>
             </div>
@@ -2735,15 +2923,15 @@
       let html = '';
 
       cityBuildings.forEach(b => {
-        let level = Math.floor(grandTotal / b.baseCost);
-        let progress = level > 0 ? 100 : Math.min(Math.floor((grandTotal / b.baseCost) * 100), 100);
+        let level = Math.floor(Math.max(0, grandTotal) / b.baseCost);
+        let progress = level > 0 ? 100 : Math.min(Math.floor((Math.max(0, grandTotal) / b.baseCost) * 100), 100);
 
         html += `
           <div class="building-item">
             <div class="building-info">
               <div class="building-name">${b.name}</div>
               <div class="building-lvl">Lv.${level} (${progress}% 繁榮度)</div>
-              <div style="font-size:0.72rem; color:var(--text-sub);">解鎖/升級門檻：$${b.baseCost.toLocaleString()}</div>
+              <div style="font-size:0.72rem; color:var(--text-sub);">解鎖/升級門檻：${formatMoney(b.baseCost)}</div>
             </div>
             <div>
               <span style="font-size:0.8rem; font-weight:700; color:${level > 0 ? 'var(--success-color)' : 'var(--text-sub)'};">
